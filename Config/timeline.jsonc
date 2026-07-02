@@ -1,0 +1,278 @@
+{
+  "version": 1,
+  "name": "Kefka Timeline",
+  "clock": {
+    "initialTime": "00:15.000",
+    "startMode": "FirstValidInput",
+    "refreshIntervalMs": 50
+  },
+  "hotkeys": {
+    "left": "PageUp",
+    "right": "PageDown"
+  },
+  "sync": {
+    "enabled": true,
+    "maxInputDelaySeconds": 10,
+    "maxCorrectionPerInputSeconds": 0.5,
+    "maxTotalCorrectionSeconds": 2.0,
+    "correctionSpeedPerSecond": 0.25
+  },
+  "display": {
+    "mechanicShowBeforeSeconds": 3,
+    "mechanicKeepAfterSeconds": 2,
+    "outputShowBeforeSeconds": 5,
+    "outputKeepAfterSeconds": 3,
+    "maxCardsPerRegion": 2
+  },
+  "regions": {
+    "exdeath": { "title": "鑹惧厠鏂开鍙?", "position": "TopLeft" },
+    "chaos": { "title": "鍗℃鏂?", "position": "TopRight" },
+    "kefka": { "title": "鍑か鍗?", "position": "BottomLeft" },
+    "output": { "position": "BottomRight" }
+  },
+  "mechanics": [
+    {
+      "id": "chaos-grand-cross-1",
+      "region": "chaos",
+      "title": "澶у崄瀛?1",
+      "start": "00:10.000",
+      "resolve": "00:19.000",
+      "inputs": [
+        {
+          "id": "chaos1-truth",
+          "order": 1,
+          "enableAt": "00:10.000",
+          "left": { "value": "true", "text": "鐪?" },
+          "right": { "value": "false", "text": "鍋?" }
+        },
+        {
+          "id": "chaos1-duration",
+          "order": 4,
+          "enableAt": "00:19.000",
+          "left": { "value": "short", "text": "鐭?" },
+          "right": { "value": "long", "text": "闀?" }
+        }
+      ]
+    },
+    {
+      "id": "exdeath-first",
+      "region": "exdeath",
+      "title": "鑹惧厠鏂开鍙?1",
+      "start": "00:15.000",
+      "resolve": "00:30.000",
+      "inputs": [
+        {
+          "id": "exdeath1-truth",
+          "order": 2,
+          "enableAt": "00:15.000",
+          "left": { "value": "true", "text": "鐪?" },
+          "right": { "value": "false", "text": "鍋?" }
+        },
+        {
+          "id": "exdeath1-element",
+          "order": 3,
+          "enableAt": "00:15.000",
+          "left": { "value": "fire", "text": "鐏?" },
+          "right": { "value": "water", "text": "姘?" }
+        }
+      ]
+    },
+    {
+      "id": "chaos-grand-cross-2",
+      "region": "chaos",
+      "title": "澶у崄瀛?2",
+      "start": "00:25.000",
+      "resolve": "00:34.000",
+      "inputs": [
+        {
+          "id": "chaos2-truth",
+          "order": 5,
+          "enableAt": "00:25.000",
+          "left": { "value": "true", "text": "鐪?" },
+          "right": { "value": "false", "text": "鍋?" }
+        }
+      ]
+    },
+    {
+      "id": "exdeath-second",
+      "region": "exdeath",
+      "title": "鑹惧厠鏂开鍙?2",
+      "start": "00:30.000",
+      "resolve": "00:45.000",
+      "inputs": [
+        {
+          "id": "exdeath2-truth",
+          "order": 6,
+          "enableAt": "00:30.000",
+          "left": { "value": "true", "text": "鐪?" },
+          "right": { "value": "false", "text": "鍋?" }
+        }
+      ]
+    },
+    {
+      "id": "kefka-thunder",
+      "region": "kefka",
+      "title": "鍔堝暘鍟毚闆?",
+      "at": "01:12.000",
+      "inputs": [
+        {
+          "id": "kefka-thunder",
+          "order": 7,
+          "enableAt": "01:12.000",
+          "left": { "value": "true", "text": "鐪?" },
+          "right": { "value": "false", "text": "鍋?" }
+        }
+      ]
+    },
+    {
+      "id": "kefka-ice",
+      "region": "kefka",
+      "title": "鎵╁ぇ澶у啺灏?",
+      "at": "01:30.000",
+      "inputs": [
+        {
+          "id": "kefka-ice",
+          "order": 8,
+          "enableAt": "01:30.000",
+          "left": { "value": "true", "text": "鐪?" },
+          "right": { "value": "false", "text": "鍋?" }
+        }
+      ]
+    }
+  ],
+  "outputs": [
+    {
+      "id": "output-0109",
+      "at": "01:09.000",
+      "rules": [
+        {
+          "type": "conditionalMap",
+          "condition": "chaos1-duration",
+          "equals": "short",
+          "then": "chaos1-truth",
+          "else": "chaos2-truth",
+          "map": {
+            "true": "闆峰嚭 路 闂查潤",
+            "false": "姘村嚭 路 闂插姩"
+          }
+        },
+        {
+          "type": "map",
+          "input": "chaos1-truth",
+          "map": {
+            "true": "鐪奸潤",
+            "false": "鐪煎姩"
+          }
+        }
+      ]
+    },
+    {
+      "id": "output-0118",
+      "at": "01:18.000",
+      "rules": [
+        {
+          "type": "map",
+          "input": "chaos1-truth",
+          "map": {
+            "true": "浜哄墠",
+            "false": "浜哄悗"
+          }
+        }
+      ]
+    },
+    {
+      "id": "output-0124",
+      "at": "01:24.000",
+      "rules": [
+        {
+          "type": "conditionalMap",
+          "condition": "exdeath1-element",
+          "equals": "fire",
+          "then": "exdeath1-truth",
+          "else": "exdeath2-truth",
+          "map": {
+            "true": "閽㈤搧",
+            "false": "鏈堢幆"
+          }
+        }
+      ]
+    },
+    {
+      "id": "output-0134",
+      "at": "01:34.000",
+      "rules": [
+        {
+          "type": "conditionalMap",
+          "condition": "chaos1-duration",
+          "equals": "long",
+          "then": "chaos1-truth",
+          "else": "chaos2-truth",
+          "map": {
+            "true": "闆峰嚭 路 闂查潤",
+            "false": "姘村嚭 路 闂插姩"
+          }
+        },
+        {
+          "type": "map",
+          "input": "chaos2-truth",
+          "map": {
+            "true": "鐪奸潤",
+            "false": "鐪煎姩"
+          }
+        }
+      ]
+    },
+    {
+      "id": "output-0142",
+      "at": "01:42.000",
+      "rules": [
+        {
+          "type": "map",
+          "input": "chaos2-truth",
+          "map": {
+            "true": "浜哄墠",
+            "false": "浜哄悗"
+          }
+        }
+      ]
+    },
+    {
+      "id": "output-0148",
+      "at": "01:48.000",
+      "rules": [
+        {
+          "type": "map",
+          "input": "kefka-thunder",
+          "map": {
+            "true": "鐪奸潤",
+            "false": "鐪煎姩"
+          }
+        },
+        {
+          "type": "map",
+          "input": "kefka-ice",
+          "map": {
+            "true": "鐪奸潤",
+            "false": "鐪煎姩"
+          }
+        },
+        {
+          "type": "conditionalMap",
+          "condition": "exdeath1-element",
+          "equals": "water",
+          "then": "exdeath1-truth",
+          "else": "exdeath2-truth",
+          "map": {
+            "true": "鏈堢幆",
+            "false": "閽㈤搧"
+          }
+        }
+      ]
+    }
+  ],
+  "tts": {
+    "enabled": false,
+    "countdownSeconds": 3
+  },
+  "images": {}
+}

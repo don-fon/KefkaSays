@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/KefkaSays.App/KefkaSays.App.csproj" />
+    <Project Path="src/KefkaSays.Core/KefkaSays.Core.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/KefkaSays.App.Tests/KefkaSays.App.Tests.csproj" />
+    <Project Path="tests/KefkaSays.Core.Tests/KefkaSays.Core.Tests.csproj" />
+  </Folder>
+</Solution>
