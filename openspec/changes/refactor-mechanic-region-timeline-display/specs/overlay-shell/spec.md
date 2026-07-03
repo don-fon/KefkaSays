@@ -23,6 +23,7 @@ The system SHALL show visible mechanic cards for each boss region, including cur
 - **WHEN** the user clicks an active option button in a mechanic card
 - **THEN** the click submits that option through the shared input submission path
 - **AND** the overlay drag behavior does not consume the button click
+- **AND** timer refreshes do not rebuild the active button during the click lifecycle
 
 ### Requirement: Output region displays only conclusions
 The output region SHALL show only final player action conclusions and continuous progress.

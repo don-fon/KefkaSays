@@ -51,6 +51,23 @@ public sealed class MechanicRegionViewModelTests
     }
 
     [Fact]
+    public async Task RefreshKeepsExistingButtonViewModelsWhenCardStructureIsUnchanged()
+    {
+        var (config, service, writer) = await CreateServicesAsync();
+        await using (writer)
+        {
+            var chaos = new MechanicRegionViewModel(config, "chaos", service);
+            var originalCard = chaos.Cards[0];
+            var originalInput = originalCard.Inputs[0];
+
+            chaos.Refresh();
+
+            Assert.Same(originalCard, chaos.Cards[0]);
+            Assert.Same(originalInput, chaos.Cards[0].Inputs[0]);
+        }
+    }
+
+    [Fact]
     public async Task RegionCanExposeMultipleMechanicCards()
     {
         var (config, service, writer) = await CreateServicesAsync(TimeSpan.FromSeconds(18));

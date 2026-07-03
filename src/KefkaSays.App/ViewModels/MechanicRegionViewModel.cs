@@ -12,6 +12,7 @@ public sealed partial class MechanicRegionViewModel : ObservableObject
     private readonly TimelineDisplayService _displayService;
     private readonly InputSubmissionService _inputSubmissionService;
     private readonly string _regionKey;
+    private readonly Func<InputSide, Task> _submitAsync;
 
     [ObservableProperty]
     private string _lastResultText = "";
@@ -21,6 +22,7 @@ public sealed partial class MechanicRegionViewModel : ObservableObject
         _regionKey = regionKey;
         _inputSubmissionService = inputSubmissionService;
         _displayService = new TimelineDisplayService(config);
+        _submitAsync = SubmitAsync;
         Title = config.Regions[regionKey].Title;
         _inputSubmissionService.SubmissionCompleted += (_, _) => Refresh();
         Refresh();
@@ -40,15 +42,16 @@ public sealed partial class MechanicRegionViewModel : ObservableObject
             _inputSubmissionService.State,
             _inputSubmissionService.CurrentInput);
 
-        Cards.Clear();
-        foreach (var card in cards)
+        var hadActiveInput = HasActiveInput;
+        if (!TryUpdateCards(cards))
         {
-            Cards.Add(new MechanicCardViewModel(
-                card,
-                side => SubmitAsync(side)));
+            RebuildCards(cards);
         }
 
-        OnPropertyChanged(nameof(HasActiveInput));
+        if (hadActiveInput != HasActiveInput)
+        {
+            OnPropertyChanged(nameof(HasActiveInput));
+        }
     }
 
     private async Task SubmitAsync(InputSide side)
@@ -59,9 +62,38 @@ public sealed partial class MechanicRegionViewModel : ObservableObject
             : result.RejectionReason ?? "";
         Refresh();
     }
+
+    private bool TryUpdateCards(IReadOnlyList<MechanicCardState> cards)
+    {
+        if (Cards.Count != cards.Count)
+        {
+            return false;
+        }
+
+        for (var index = 0; index < cards.Count; index++)
+        {
+            if (!Cards[index].TryUpdate(cards[index]))
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    private void RebuildCards(IReadOnlyList<MechanicCardState> cards)
+    {
+        Cards.Clear();
+        foreach (var card in cards)
+        {
+            Cards.Add(new MechanicCardViewModel(card, _submitAsync));
+        }
+
+        OnPropertyChanged(nameof(HasActiveInput));
+    }
 }
 
-public sealed class MechanicCardViewModel
+public sealed partial class MechanicCardViewModel : ObservableObject
 {
     public MechanicCardViewModel(
         MechanicCardState state,
@@ -69,31 +101,65 @@ public sealed class MechanicCardViewModel
     {
         MechanicId = state.MechanicId;
         Title = state.Title;
-        Progress = state.Progress;
-        IsResolved = state.IsResolved;
-        IsActive = state.IsActive;
-        Opacity = IsResolved ? 0.62 : 1.0;
         Inputs = state.Inputs
             .Select(input => new InputRowViewModel(input, submitAsync))
             .ToList();
+        Update(state);
     }
 
     public string MechanicId { get; }
 
     public string Title { get; }
 
-    public double Progress { get; }
+    [ObservableProperty]
+    private double _progress;
 
-    public bool IsResolved { get; }
+    [ObservableProperty]
+    private bool _isResolved;
 
-    public bool IsActive { get; }
+    [ObservableProperty]
+    private bool _isActive;
 
-    public double Opacity { get; }
+    [ObservableProperty]
+    private double _opacity = 1.0;
 
     public IReadOnlyList<InputRowViewModel> Inputs { get; }
+
+    public bool TryUpdate(MechanicCardState state)
+    {
+        if (!string.Equals(MechanicId, state.MechanicId, StringComparison.OrdinalIgnoreCase) ||
+            Inputs.Count != state.Inputs.Count)
+        {
+            return false;
+        }
+
+        for (var index = 0; index < state.Inputs.Count; index++)
+        {
+            if (!string.Equals(Inputs[index].InputId, state.Inputs[index].InputId, StringComparison.OrdinalIgnoreCase))
+            {
+                return false;
+            }
+        }
+
+        Update(state);
+        return true;
+    }
+
+    private void Update(MechanicCardState state)
+    {
+        Progress = state.Progress;
+        IsResolved = state.IsResolved;
+        IsActive = state.IsActive;
+        Opacity = IsResolved ? 0.62 : 1.0;
+
+        for (var index = 0; index < state.Inputs.Count; index++)
+        {
+            Inputs[index].Update(state.Inputs[index]);
+        }
+    }
 }
 
-public sealed class InputRowViewModel
+public sealed partial class InputRowViewModel : ObservableObject
 {
     public InputRowViewModel(
         InputRowState state,
@@ -102,15 +168,13 @@ public sealed class InputRowViewModel
         InputId = state.InputId;
         LeftButtonText = state.LeftText;
         RightButtonText = state.RightText;
-        RecordedValue = state.RecordedValue ?? "";
-        IsActive = state.IsActive;
-        IsCompleted = state.IsCompleted;
         SubmitLeftCommand = new AsyncRelayCommand(
             () => submitAsync(InputSide.Left),
             () => IsActive);
         SubmitRightCommand = new AsyncRelayCommand(
             () => submitAsync(InputSide.Right),
             () => IsActive);
+        Update(state);
     }
 
     public string InputId { get; }
@@ -119,13 +183,29 @@ public sealed class InputRowViewModel
 
     public string RightButtonText { get; }
 
-    public string RecordedValue { get; }
+    [ObservableProperty]
+    private string _recordedValue = "";
 
-    public bool IsActive { get; }
+    [ObservableProperty]
+    private bool _isActive;
 
-    public bool IsCompleted { get; }
+    [ObservableProperty]
+    private bool _isCompleted;
 
     public IAsyncRelayCommand SubmitLeftCommand { get; }
 
     public IAsyncRelayCommand SubmitRightCommand { get; }
+
+    public void Update(InputRowState state)
+    {
+        RecordedValue = state.RecordedValue ?? "";
+        IsActive = state.IsActive;
+        IsCompleted = state.IsCompleted;
+    }
+
+    partial void OnIsActiveChanged(bool value)
+    {
+        SubmitLeftCommand.NotifyCanExecuteChanged();
+        SubmitRightCommand.NotifyCanExecuteChanged();
+    }
 }

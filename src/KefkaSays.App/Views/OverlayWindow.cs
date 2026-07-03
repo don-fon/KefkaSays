@@ -10,7 +10,6 @@ namespace KefkaSays.App.Views;
 public class OverlayWindow : Window
 {
     private const int GwlExStyle = -20;
-    private const int WsExNoActivate = 0x08000000;
     private const int WsExTransparent = 0x00000020;
 
     public OverlayWindow()
@@ -19,7 +18,6 @@ public class OverlayWindow : Window
         AllowsTransparency = true;
         Topmost = true;
         ShowInTaskbar = false;
-        ShowActivated = false;
         ResizeMode = ResizeMode.NoResize;
         MouseLeftButtonDown += (_, args) =>
         {
@@ -41,7 +39,7 @@ public class OverlayWindow : Window
     {
         base.OnSourceInitialized(e);
         var handle = new WindowInteropHelper(this).Handle;
-        var style = GetWindowLong(handle, GwlExStyle) | WsExNoActivate;
+        var style = GetWindowLong(handle, GwlExStyle);
         if (IsMouseTransparent)
         {
             style |= WsExTransparent;

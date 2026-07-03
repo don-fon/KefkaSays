@@ -34,6 +34,9 @@ The application currently has valid core input/output logic, but the WPF region 
 - Keep overlay dragging away from interactive controls.
   The shell window can still be dragged from passive panel areas, but mouse events originating inside a button are left to the button so click commands submit input normally.
 
+- Preserve mechanic card and input row view-model instances during timer refreshes when the card structure is unchanged.
+  Progress and active/completed flags update in place so a physical mouse down/up sequence is not interrupted by rebuilding the button control tree.
+
 ## Risks / Trade-offs
 
 - The first pass will use fixed card heights and compact typography. Mitigation: tests cover function, and visual tuning can follow.

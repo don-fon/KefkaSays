@@ -42,11 +42,13 @@
                                                 <Button Content="{Binding LeftButtonText}"
                                                         Command="{Binding SubmitLeftCommand}"
                                                         IsEnabled="{Binding IsActive}"
+                                                        PreviewMouseLeftButtonDown="SubmitButtonPreviewMouseLeftButtonDown"
                                                         Style="{StaticResource OverlayButtonStyle}" />
                                                 <Button Grid.Column="2"
                                                         Content="{Binding RightButtonText}"
                                                         Command="{Binding SubmitRightCommand}"
                                                         IsEnabled="{Binding IsActive}"
+                                                        PreviewMouseLeftButtonDown="SubmitButtonPreviewMouseLeftButtonDown"
                                                         Style="{StaticResource OverlayButtonStyle}" />
                                             </Grid>
                                         </DataTemplate>

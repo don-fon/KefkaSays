@@ -27,3 +27,4 @@
 - [x] 5.1 Remove PageUp/PageDown prefixes from mechanic option button labels.
 - [x] 5.2 Prevent overlay drag handling from consuming mechanic option button clicks.
 - [x] 5.3 Validate OpenSpec and run build/tests after the interaction fix.
+- [x] 5.4 Preserve button view-model identity across timer refreshes and verify interactive submission.
