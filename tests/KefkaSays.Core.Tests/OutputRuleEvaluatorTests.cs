@@ -22,12 +22,12 @@ public sealed class OutputRuleEvaluatorTests
             ("kefka-thunder", "true"),
             ("kefka-ice", "false"));
 
-        Assert.Equal(["闆峰嚭 路 闂查潤", "鐪奸潤"], Evaluate(config, evaluator, "output-0109", state));
-        Assert.Equal(["浜哄墠"], Evaluate(config, evaluator, "output-0118", state));
-        Assert.Equal(["閽㈤搧"], Evaluate(config, evaluator, "output-0124", state));
-        Assert.Equal(["姘村嚭 路 闂插姩", "鐪煎姩"], Evaluate(config, evaluator, "output-0134", state));
-        Assert.Equal(["浜哄悗"], Evaluate(config, evaluator, "output-0142", state));
-        Assert.Equal(["鐪奸潤", "鐪煎姩", "閽㈤搧"], Evaluate(config, evaluator, "output-0148", state));
+        Assert.Equal(["雷出 · 闲静", "眼静"], Evaluate(config, evaluator, "output-0109", state));
+        Assert.Equal(["人前"], Evaluate(config, evaluator, "output-0118", state));
+        Assert.Equal(["钢铁"], Evaluate(config, evaluator, "output-0124", state));
+        Assert.Equal(["水出 · 闲动", "眼动"], Evaluate(config, evaluator, "output-0134", state));
+        Assert.Equal(["人后"], Evaluate(config, evaluator, "output-0142", state));
+        Assert.Equal(["眼静", "眼动", "钢铁"], Evaluate(config, evaluator, "output-0148", state));
     }
 
     [Fact]
@@ -40,8 +40,9 @@ public sealed class OutputRuleEvaluatorTests
 
         Assert.Single(lines);
         Assert.Contains("缺少输入", lines[0]);
-        Assert.Contains("澶у崄瀛?1", lines[0]);
-        Assert.Contains("鐪? / 鍋?", lines[0]);
+        Assert.Contains("大十字1", lines[0]);
+        Assert.Contains("真 / 假", lines[0]);
+        Assert.DoesNotContain("鐪", lines[0]);
     }
 
     [Fact]

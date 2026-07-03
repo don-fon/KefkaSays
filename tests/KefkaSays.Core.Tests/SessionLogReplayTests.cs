@@ -54,7 +54,7 @@ public sealed class SessionLogReplayTests
         var replay = await new SessionReplayService().ReplayAsync(sessionDirectory);
 
         Assert.Equal("true", replay.FinalState.Inputs["chaos1-truth"].Value);
-        Assert.Equal(["闆峰嚭 路 闂查潤", "鐪奸潤"], replay.Outputs["output-0109"]);
+        Assert.Equal(["雷出 · 闲静", "眼静"], replay.Outputs["output-0109"]);
     }
 
     [Fact]
@@ -71,7 +71,7 @@ public sealed class SessionLogReplayTests
 
         var snapshot = Path.Combine(sessionDirectory, "config.snapshot.jsonc");
         var snapshotText = await File.ReadAllTextAsync(snapshot);
-        await File.WriteAllTextAsync(snapshot, snapshotText.Replace("Kefka Timeline", "Snapshot Timeline"));
+        await File.WriteAllTextAsync(snapshot, snapshotText.Replace("凯夫卡时间轴", "Snapshot Timeline"));
 
         var replay = await new SessionReplayService().ReplayAsync(sessionDirectory);
 

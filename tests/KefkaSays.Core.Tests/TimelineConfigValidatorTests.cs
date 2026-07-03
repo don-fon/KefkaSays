@@ -49,13 +49,27 @@ public sealed class TimelineConfigValidatorTests
     public async Task MissingMapEntryFailsValidation()
     {
         var json = await File.ReadAllTextAsync(FindRepoFile("Config", "timeline.jsonc"));
-        json = ReplaceFirst(json, "\"false\": \"鐪煎姩\"", "\"not-false\": \"鐪煎姩\"");
+        json = ReplaceFirst(json, "\"false\": \"眼动\"", "\"not-false\": \"眼动\"");
         var config = _loader.LoadFromString(json);
 
         var result = _validator.Validate(config);
 
         Assert.False(result.IsValid);
         Assert.Contains(result.Errors, error => error.Contains("map missing value 'false'"));
+    }
+
+    [Fact]
+    public async Task OfficialTimelineConfigContainsReadableChineseAndNoMojibake()
+    {
+        var configText = await File.ReadAllTextAsync(FindRepoFile("Config", "timeline.jsonc"));
+        var config = _loader.LoadFromString(configText);
+
+        Assert.Contains("艾克斯迪司", configText);
+        Assert.Contains("卡欧斯", configText);
+        Assert.Contains("凯夫卡", configText);
+        Assert.Contains("雷出 · 闲静", configText);
+        Assert.Contains("钢铁", configText);
+        Assert.All(CollectUserFacingText(config), AssertReadableText);
     }
 
     private static string FindRepoFile(params string[] pathParts)
@@ -80,5 +94,46 @@ public sealed class TimelineConfigValidatorTests
         var index = value.IndexOf(oldValue, StringComparison.Ordinal);
         Assert.True(index >= 0, $"Could not find '{oldValue}'.");
         return value.Remove(index, oldValue.Length).Insert(index, newValue);
+    }
+
+    private static IEnumerable<string> CollectUserFacingText(Core.Models.TimelineConfig config)
+    {
+        yield return config.Name;
+        foreach (var region in config.Regions.Values)
+        {
+            yield return region.Title;
+        }
+
+        foreach (var mechanic in config.Mechanics)
+        {
+            yield return mechanic.Title;
+            foreach (var input in mechanic.Inputs)
+            {
+                yield return input.Left.Text;
+                yield return input.Right.Text;
+            }
+        }
+
+        foreach (var output in config.Outputs)
+        {
+            foreach (var rule in output.Rules)
+            {
+                foreach (var text in rule.Map.Values)
+                {
+                    yield return text;
+                }
+
+                if (!string.IsNullOrWhiteSpace(rule.Text))
+                {
+                    yield return rule.Text;
+                }
+            }
+        }
+    }
+
+    private static void AssertReadableText(string text)
+    {
+        string[] mojibakeMarkers = ["鐪", "鍋", "鑹", "鍑", "閻", "閸", "�"];
+        Assert.All(mojibakeMarkers, marker => Assert.DoesNotContain(marker, text));
     }
 }

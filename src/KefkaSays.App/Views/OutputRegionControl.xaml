@@ -1,0 +1,11 @@
+<UserControl x:Class="KefkaSays.App.Views.OutputRegionControl"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             IsHitTestVisible="False">
+    <Grid Style="{StaticResource OutputPanelStyle}">
+        <StackPanel>
+            <ProgressBar Height="8" Maximum="1" Value="{Binding Progress}" />
+            <TextBlock Text="{Binding OutputText}" Style="{StaticResource OutputTextStyle}" />
+        </StackPanel>
+    </Grid>
+</UserControl>

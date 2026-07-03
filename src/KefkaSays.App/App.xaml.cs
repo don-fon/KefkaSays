@@ -59,19 +59,9 @@ public partial class App : Application
             _inputSubmissionService.State,
             clock);
 
-        var windows = new Window[]
-        {
-            new ExdeathWindow(exdeath),
-            new ChaosWindow(chaos),
-            new KefkaWindow(kefka),
-            new OutputWindow(output)
-        };
-
-        MainWindow = windows[0];
-        foreach (var window in windows)
-        {
-            window.Show();
-        }
+        var shell = new OverlayShellWindow(exdeath, chaos, kefka, output);
+        MainWindow = shell;
+        shell.Show();
 
         _refreshTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(config.Clock.RefreshIntervalMs) };
         _refreshTimer.Tick += (_, _) =>
