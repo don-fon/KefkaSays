@@ -12,8 +12,6 @@ public sealed partial class MechanicRegionViewModel : ObservableObject
     private readonly TimelineDisplayService _displayService;
     private readonly InputSubmissionService _inputSubmissionService;
     private readonly string _regionKey;
-    private readonly string _leftHotkey;
-    private readonly string _rightHotkey;
 
     [ObservableProperty]
     private string _lastResultText = "";
@@ -23,8 +21,6 @@ public sealed partial class MechanicRegionViewModel : ObservableObject
         _regionKey = regionKey;
         _inputSubmissionService = inputSubmissionService;
         _displayService = new TimelineDisplayService(config);
-        _leftHotkey = config.Hotkeys.Left;
-        _rightHotkey = config.Hotkeys.Right;
         Title = config.Regions[regionKey].Title;
         _inputSubmissionService.SubmissionCompleted += (_, _) => Refresh();
         Refresh();
@@ -49,8 +45,6 @@ public sealed partial class MechanicRegionViewModel : ObservableObject
         {
             Cards.Add(new MechanicCardViewModel(
                 card,
-                _leftHotkey,
-                _rightHotkey,
                 side => SubmitAsync(side)));
         }
 
@@ -71,8 +65,6 @@ public sealed class MechanicCardViewModel
 {
     public MechanicCardViewModel(
         MechanicCardState state,
-        string leftHotkey,
-        string rightHotkey,
         Func<InputSide, Task> submitAsync)
     {
         MechanicId = state.MechanicId;
@@ -82,7 +74,7 @@ public sealed class MechanicCardViewModel
         IsActive = state.IsActive;
         Opacity = IsResolved ? 0.62 : 1.0;
         Inputs = state.Inputs
-            .Select(input => new InputRowViewModel(input, leftHotkey, rightHotkey, submitAsync))
+            .Select(input => new InputRowViewModel(input, submitAsync))
             .ToList();
     }
 
@@ -105,13 +97,11 @@ public sealed class InputRowViewModel
 {
     public InputRowViewModel(
         InputRowState state,
-        string leftHotkey,
-        string rightHotkey,
         Func<InputSide, Task> submitAsync)
     {
         InputId = state.InputId;
-        LeftButtonText = $"{leftHotkey} {state.LeftText}";
-        RightButtonText = $"{rightHotkey} {state.RightText}";
+        LeftButtonText = state.LeftText;
+        RightButtonText = state.RightText;
         RecordedValue = state.RecordedValue ?? "";
         IsActive = state.IsActive;
         IsCompleted = state.IsCompleted;

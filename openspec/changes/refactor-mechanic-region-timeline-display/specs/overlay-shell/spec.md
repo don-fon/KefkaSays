@@ -17,7 +17,12 @@ The system SHALL show visible mechanic cards for each boss region, including cur
 
 #### Scenario: Input option text is on buttons
 - **WHEN** an input row is rendered
-- **THEN** the left and right buttons display the configured option text, such as `PageUp 真` and `PageDown 假`, rather than showing generic `Left` or `Right`
+- **THEN** the left and right buttons display the configured option text, such as `真` and `假`, rather than showing generic `Left` or `Right` or hotkey names
+
+#### Scenario: Option buttons receive mouse clicks
+- **WHEN** the user clicks an active option button in a mechanic card
+- **THEN** the click submits that option through the shared input submission path
+- **AND** the overlay drag behavior does not consume the button click
 
 ### Requirement: Output region displays only conclusions
 The output region SHALL show only final player action conclusions and continuous progress.

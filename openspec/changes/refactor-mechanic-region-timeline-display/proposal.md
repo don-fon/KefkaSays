@@ -5,11 +5,12 @@ The current overlay presents each region as a single active input row with gener
 ## What Changes
 
 - Replace one-row region presentation with region-level mechanic card lists.
-- Show option text directly on buttons, including PageUp/PageDown hints where useful.
+- Show option text directly on buttons without PageUp/PageDown prefixes.
 - Display continuous progress bars for active cast mechanics after the first valid input starts the timeline.
 - Allow each boss region to show multiple mechanics at once, including the current/previous and next visible mechanics according to display windows.
 - Keep all timeline, card selection, progress, and input-state calculations outside concrete WPF controls.
 - Add tests for card visibility, progress movement, active input button text, and multi-card region display.
+- Ensure overlay window dragging does not steal clicks from mechanic option buttons.
 
 ## Capabilities
 

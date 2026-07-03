@@ -23,8 +23,8 @@ public sealed class MechanicRegionViewModelTests
 
             Assert.True(chaos.HasActiveInput);
             Assert.False(exdeath.HasActiveInput);
-            Assert.Equal("PageUp 真", activeInput.LeftButtonText);
-            Assert.Equal("PageDown 假", activeInput.RightButtonText);
+            Assert.Equal("真", activeInput.LeftButtonText);
+            Assert.Equal("假", activeInput.RightButtonText);
             Assert.True(activeInput.SubmitLeftCommand.CanExecute(null));
             Assert.DoesNotContain(
                 exdeath.Cards.SelectMany(card => card.Inputs),

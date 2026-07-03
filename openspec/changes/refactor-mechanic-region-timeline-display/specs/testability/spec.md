@@ -9,4 +9,4 @@ The automated tests SHALL cover timeline-to-card projection, progress movement, 
 
 #### Scenario: WPF view model test exposes option text on commands
 - **WHEN** the active input is `真 / 假`
-- **THEN** a WPF/view-model test verifies button text contains `PageUp 真` and `PageDown 假`
+- **THEN** a WPF/view-model test verifies button text contains `真` and `假` without hotkey prefixes

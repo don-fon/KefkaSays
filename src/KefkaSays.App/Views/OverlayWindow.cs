@@ -1,7 +1,9 @@
 using System.Runtime.InteropServices;
 using System.Windows;
+using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Interop;
+using System.Windows.Media;
 
 namespace KefkaSays.App.Views;
 
@@ -21,7 +23,10 @@ public class OverlayWindow : Window
         ResizeMode = ResizeMode.NoResize;
         MouseLeftButtonDown += (_, args) =>
         {
-            if (!IsLocked && args.ButtonState == MouseButtonState.Pressed)
+            if (!IsLocked &&
+                args.ButtonState == MouseButtonState.Pressed &&
+                args.OriginalSource is DependencyObject source &&
+                !IsInsideButton(source))
             {
                 DragMove();
             }
@@ -50,4 +55,20 @@ public class OverlayWindow : Window
 
     [DllImport("user32.dll")]
     private static extern int SetWindowLong(nint hWnd, int nIndex, int dwNewLong);
+
+    private static bool IsInsideButton(DependencyObject source)
+    {
+        var current = source;
+        while (current is not null)
+        {
+            if (current is ButtonBase)
+            {
+                return true;
+            }
+
+            current = VisualTreeHelper.GetParent(current);
+        }
+
+        return false;
+    }
 }

@@ -21,3 +21,9 @@
 - [x] 4.2 Run `openspec validate refactor-mechanic-region-timeline-display --strict --no-interactive`.
 - [x] 4.3 Run build and automated tests.
 - [x] 4.4 Start the app once to verify the connected panel opens.
+
+## 5. Interaction Fixes
+
+- [x] 5.1 Remove PageUp/PageDown prefixes from mechanic option button labels.
+- [x] 5.2 Prevent overlay drag handling from consuming mechanic option button clicks.
+- [x] 5.3 Validate OpenSpec and run build/tests after the interaction fix.

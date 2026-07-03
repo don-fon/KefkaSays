@@ -28,8 +28,11 @@ The application currently has valid core input/output logic, but the WPF region 
 - Let the app view model wrap core card state with commands.
   `MechanicRegionViewModel` exposes an observable collection of `MechanicCardViewModel`, each card exposes `InputRowViewModel`s. Mouse commands still call `InputSubmissionService.SubmitAsync`, which calls the shared coordinator.
 
-- Display button content as `PageUp  真` and `PageDown  假`.
-  The actual option text is on the button, and the hotkey hint is a prefix rather than a separate label.
+- Display button content as the configured option text only, such as `真` and `假`.
+  Keyboard bindings remain configured globally, but mechanic cards do not prefix button labels with hotkey names.
+
+- Keep overlay dragging away from interactive controls.
+  The shell window can still be dragged from passive panel areas, but mouse events originating inside a button are left to the button so click commands submit input normally.
 
 ## Risks / Trade-offs
 
