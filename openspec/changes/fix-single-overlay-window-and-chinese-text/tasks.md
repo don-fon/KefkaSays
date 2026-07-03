@@ -20,3 +20,4 @@
 - [x] 4.2 Run `openspec validate fix-single-overlay-window-and-chinese-text --strict --no-interactive`.
 - [x] 4.3 Run build and automated tests.
 - [x] 4.4 Start the app once to verify it launches as a single overlay shell.
+- [x] 4.5 Verify the four regions are a contiguous 2x2 panel with no shell grid gaps.

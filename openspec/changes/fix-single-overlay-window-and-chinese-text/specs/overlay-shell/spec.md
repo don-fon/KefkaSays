@@ -7,6 +7,10 @@ The system SHALL provide one independent WPF floating overlay shell that contain
 - **WHEN** the application starts with the default configuration
 - **THEN** exactly one combat overlay shell is shown, with Exdeath top-left, Chaos top-right, Kefka bottom-left, and output bottom-right inside that shell
 
+#### Scenario: Regions form one connected panel
+- **WHEN** the overlay shell lays out its four regions
+- **THEN** the regions share edges in a contiguous 2x2 grid without gaps between region panels
+
 #### Scenario: Window chrome stays game-friendly
 - **WHEN** the overlay shell is shown
 - **THEN** it is borderless, always on top, hidden from the taskbar, DPI aware, and does not steal game focus
