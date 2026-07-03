@@ -20,6 +20,8 @@ public sealed class InputSubmissionService
 
     public InputConfig? CurrentInput => _coordinator.CurrentInput;
 
+    public TimeSpan LogicalTime => _clock.LogicalTime;
+
     public event EventHandler? SubmissionCompleted;
 
     public async Task<InputSubmissionResult> SubmitAsync(InputSide side, InputSource source)

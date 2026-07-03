@@ -18,8 +18,8 @@
     "correctionSpeedPerSecond": 0.25
   },
   "display": {
-    "mechanicShowBeforeSeconds": 3,
-    "mechanicKeepAfterSeconds": 2,
+    "mechanicShowBeforeSeconds": 8,
+    "mechanicKeepAfterSeconds": 8,
     "outputShowBeforeSeconds": 5,
     "outputKeepAfterSeconds": 3,
     "maxCardsPerRegion": 2

@@ -26,8 +26,19 @@
         <Setter Property="Margin" Value="14,18,14,0" />
     </Style>
     <Style x:Key="OverlayButtonStyle" TargetType="Button">
-        <Setter Property="Width" Value="96" />
-        <Setter Property="Height" Value="32" />
-        <Setter Property="Margin" Value="14,0,-6,0" />
+        <Setter Property="MinWidth" Value="92" />
+        <Setter Property="Height" Value="28" />
+        <Setter Property="Margin" Value="0" />
+        <Setter Property="Padding" Value="8,0" />
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+    <Style x:Key="MechanicCardStyle" TargetType="Border">
+        <Setter Property="Background" Value="#661F2733" />
+        <Setter Property="BorderBrush" Value="#66485968" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="4" />
+        <Setter Property="Padding" Value="8,6" />
+        <Setter Property="Margin" Value="0,0,0,6" />
     </Style>
 </ResourceDictionary>

@@ -208,6 +208,8 @@ OverlayShellWindow
 └─ 右下：最终输出
 ```
 
+四个区域在同一个窗口内连续相接，不使用四个自由浮动窗口。三个机制区域以机制卡列表展示内容，每个区域最多显示 `display.maxCardsPerRegion` 张卡，用于同时看到上一条机制和下一条机制。每张机制卡显示机制名称、读条进度，以及该机制自己的输入按钮；`真`、`假`、`火`、`水` 等选项文字直接显示在按钮上。
+
 窗口共同属性：
 
 * 无边框。
@@ -259,6 +261,8 @@ PageDown = 当前输入项右侧选项
 ## 6.2 鼠标
 
 玩家可以直接点击当前机制卡中的选项按钮。
+
+按钮文字需要同时包含快捷键提示和选项文字，例如 `PageUp 真`、`PageDown 假`。选项文字不得放在按钮上方的独立说明文本里。
 
 键盘和鼠标必须进入同一个业务入口：
 
@@ -695,8 +699,8 @@ false → 钢铁
   },
 
   "display": {
-    "mechanicShowBeforeSeconds": 3,
-    "mechanicKeepAfterSeconds": 2,
+    "mechanicShowBeforeSeconds": 8,
+    "mechanicKeepAfterSeconds": 8,
     "outputShowBeforeSeconds": 5,
     "outputKeepAfterSeconds": 3,
     "maxCardsPerRegion": 2

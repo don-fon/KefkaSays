@@ -17,10 +17,18 @@ public sealed class MechanicRegionViewModelTests
             var chaos = new MechanicRegionViewModel(config, "chaos", service);
             var exdeath = new MechanicRegionViewModel(config, "exdeath", service);
 
+            var activeInput = Assert.Single(
+                chaos.Cards.SelectMany(card => card.Inputs),
+                input => input.IsActive);
+
             Assert.True(chaos.HasActiveInput);
             Assert.False(exdeath.HasActiveInput);
-            Assert.True(chaos.SubmitLeftCommand.CanExecute(null));
-            Assert.False(exdeath.SubmitLeftCommand.CanExecute(null));
+            Assert.Equal("PageUp 真", activeInput.LeftButtonText);
+            Assert.Equal("PageDown 假", activeInput.RightButtonText);
+            Assert.True(activeInput.SubmitLeftCommand.CanExecute(null));
+            Assert.DoesNotContain(
+                exdeath.Cards.SelectMany(card => card.Inputs),
+                input => input.IsActive);
         }
     }
 
@@ -31,20 +39,45 @@ public sealed class MechanicRegionViewModelTests
         await using (writer)
         {
             var chaos = new MechanicRegionViewModel(config, "chaos", service);
+            var activeInput = Assert.Single(
+                chaos.Cards.SelectMany(card => card.Inputs),
+                input => input.IsActive);
 
-            await chaos.SubmitLeftCommand.ExecuteAsync(null);
+            await activeInput.SubmitLeftCommand.ExecuteAsync(null);
 
             Assert.Equal("true", service.State.Inputs["chaos1-truth"].Value);
             Assert.Contains("chaos1-truth", chaos.LastResultText);
         }
     }
 
-    private static async Task<(TimelineConfig Config, InputSubmissionService Service, SessionLogWriter Writer)> CreateServicesAsync()
+    [Fact]
+    public async Task RegionCanExposeMultipleMechanicCards()
+    {
+        var (config, service, writer) = await CreateServicesAsync(TimeSpan.FromSeconds(18));
+        await using (writer)
+        {
+            var chaos = new MechanicRegionViewModel(config, "chaos", service);
+
+            Assert.Collection(
+                chaos.Cards,
+                first => Assert.Equal("chaos-grand-cross-1", first.MechanicId),
+                second => Assert.Equal("chaos-grand-cross-2", second.MechanicId));
+        }
+    }
+
+    private static async Task<(TimelineConfig Config, InputSubmissionService Service, SessionLogWriter Writer)> CreateServicesAsync(
+        TimeSpan? logicalTime = null)
     {
         var configPath = FindRepoFile("Config", "timeline.jsonc");
         var config = await new TimelineConfigLoader().LoadAsync(configPath);
         var manualClock = new ManualMonotonicClock();
         var clock = new FightClock(manualClock, TimelineTime.Parse(config.Clock.InitialTime), config.Sync.CorrectionSpeedPerSecond);
+        if (logicalTime is not null)
+        {
+            clock.Start();
+            manualClock.Advance(logicalTime.Value - TimelineTime.Parse(config.Clock.InitialTime));
+        }
+
         var coordinator = new InputCoordinator(config, clock, new TimelineSynchronizer(config));
         var writer = await SessionLogWriter.CreateAsync(CreateTestSessionsRoot(), configPath);
         return (config, new InputSubmissionService(coordinator, clock, writer), writer);
