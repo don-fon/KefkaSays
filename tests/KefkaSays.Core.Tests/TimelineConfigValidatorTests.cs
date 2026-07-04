@@ -89,9 +89,30 @@ public sealed class TimelineConfigValidatorTests
             mechanic.Id == "kefka-magic-release" &&
             mechanic.Start == "01:41.000" &&
             mechanic.Resolve == "01:48.000");
-        Assert.Contains(config.Mechanics, mechanic =>
-            mechanic.Id == "kefka-enrage-or-ultimate" &&
-            mechanic.At == "01:58.000");
+        Assert.DoesNotContain(config.Mechanics, mechanic => mechanic.At is not null && mechanic.Inputs.Count == 0);
+    }
+
+    [Fact]
+    public async Task OfficialTimelineConfigUsesExtendedOutputWindow()
+    {
+        var config = await _loader.LoadAsync(FindRepoFile("Config", "timeline.jsonc"));
+
+        Assert.Equal(10, config.Display.OutputShowBeforeSeconds);
+        Assert.Equal(5, config.Display.OutputKeepAfterSeconds);
+    }
+
+    [Fact]
+    public async Task OfficialTimelineConfigContainsInstantEventOutputs()
+    {
+        var config = await _loader.LoadAsync(FindRepoFile("Config", "timeline.jsonc"));
+        var outputIds = config.Outputs.Select(output => output.Id).ToHashSet(StringComparer.OrdinalIgnoreCase);
+
+        Assert.Contains("output-0104", outputIds);
+        Assert.Contains("output-0129", outputIds);
+        Assert.Contains("output-0147", outputIds);
+        Assert.Contains("output-0152", outputIds);
+        Assert.Contains("output-0153", outputIds);
+        Assert.Contains("output-0158", outputIds);
     }
 
     private static string FindRepoFile(params string[] pathParts)

@@ -54,7 +54,7 @@ public sealed class SessionLogReplayTests
         var replay = await new SessionReplayService().ReplayAsync(sessionDirectory);
 
         Assert.Equal("true", replay.FinalState.Inputs["chaos1-truth"].Value);
-        Assert.Equal(["雷出 · 闲静", "眼静"], replay.Outputs["output-0109"]);
+        Assert.Equal(["压缩水 / 叉形闪电 / 加速度炸弹", "雷出 · 闲静", "眼静"], replay.Outputs["output-0109"]);
     }
 
     [Fact]

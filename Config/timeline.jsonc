@@ -20,8 +20,8 @@
   "display": {
     "mechanicShowBeforeSeconds": 8,
     "mechanicKeepAfterSeconds": 8,
-    "outputShowBeforeSeconds": 5,
-    "outputKeepAfterSeconds": 3,
+    "outputShowBeforeSeconds": 10,
+    "outputKeepAfterSeconds": 5,
     "maxCardsPerRegion": 2
   },
   "regions": {
@@ -164,13 +164,6 @@
       "inputs": []
     },
     {
-      "id": "global-allagan-field-or-beyond-death",
-      "region": "kefka",
-      "title": "亚拉戈领域 / 超越死亡",
-      "at": "01:04.000",
-      "inputs": []
-    },
-    {
       "id": "kefka-magic-storage",
       "region": "kefka",
       "title": "魔法存储",
@@ -196,32 +189,11 @@
       ]
     },
     {
-      "id": "curse-howl-1",
-      "region": "kefka",
-      "title": "诅咒之嚎",
-      "at": "01:18.000",
-      "inputs": []
-    },
-    {
       "id": "kefka-ultimate-1",
       "region": "kefka",
       "title": "扑腾腾究极",
       "start": "01:22.000",
       "resolve": "01:27.000",
-      "inputs": []
-    },
-    {
-      "id": "chaos-fire-place",
-      "region": "chaos",
-      "title": "混沌之火放置",
-      "at": "01:24.000",
-      "inputs": []
-    },
-    {
-      "id": "chaos-fire-resolve",
-      "region": "chaos",
-      "title": "混沌之火判定",
-      "at": "01:29.000",
       "inputs": []
     },
     {
@@ -248,48 +220,27 @@
       "start": "01:41.000",
       "resolve": "01:48.000",
       "inputs": []
-    },
-    {
-      "id": "curse-howl-2",
-      "region": "kefka",
-      "title": "诅咒之嚎",
-      "at": "01:42.000",
-      "inputs": []
-    },
-    {
-      "id": "chaos-water-place",
-      "region": "chaos",
-      "title": "混沌之水放置",
-      "at": "01:47.000",
-      "inputs": []
-    },
-    {
-      "id": "chaos-water-resolve",
-      "region": "chaos",
-      "title": "混沌之水判定",
-      "at": "01:52.000",
-      "inputs": []
-    },
-    {
-      "id": "kefka-stored-magic-resolve",
-      "region": "kefka",
-      "title": "劈啪啪暴雷 / 扩大大冰封判定",
-      "at": "01:53.000",
-      "inputs": []
-    },
-    {
-      "id": "kefka-enrage-or-ultimate",
-      "region": "kefka",
-      "title": "制裁之光 / 扑腾腾究极",
-      "at": "01:58.000",
-      "inputs": []
     }
   ],
   "outputs": [
     {
+      "id": "output-0104",
+      "at": "01:04.000",
+      "rules": [
+        {
+          "type": "literal",
+          "text": "亚拉戈领域 / 超越死亡"
+        }
+      ]
+    },
+    {
       "id": "output-0109",
       "at": "01:09.000",
       "rules": [
+        {
+          "type": "literal",
+          "text": "压缩水 / 叉形闪电 / 加速度炸弹"
+        },
         {
           "type": "conditionalMap",
           "condition": "chaos1-duration",
@@ -316,6 +267,10 @@
       "at": "01:18.000",
       "rules": [
         {
+          "type": "literal",
+          "text": "诅咒之嚎"
+        },
+        {
           "type": "map",
           "input": "chaos1-truth",
           "map": {
@@ -330,6 +285,10 @@
       "at": "01:24.000",
       "rules": [
         {
+          "type": "literal",
+          "text": "混沌之火放置"
+        },
+        {
           "type": "conditionalMap",
           "condition": "exdeath1-element",
           "equals": "fire",
@@ -343,9 +302,23 @@
       ]
     },
     {
+      "id": "output-0129",
+      "at": "01:29.000",
+      "rules": [
+        {
+          "type": "literal",
+          "text": "混沌之火判定"
+        }
+      ]
+    },
+    {
       "id": "output-0134",
       "at": "01:34.000",
       "rules": [
+        {
+          "type": "literal",
+          "text": "压缩水 / 叉形闪电 / 加速度炸弹"
+        },
         {
           "type": "conditionalMap",
           "condition": "chaos1-duration",
@@ -372,6 +345,10 @@
       "at": "01:42.000",
       "rules": [
         {
+          "type": "literal",
+          "text": "诅咒之嚎"
+        },
+        {
           "type": "map",
           "input": "chaos2-truth",
           "map": {
@@ -382,9 +359,27 @@
       ]
     },
     {
+      "id": "output-0147",
+      "at": "01:47.000",
+      "rules": [
+        {
+          "type": "literal",
+          "text": "混沌之水放置"
+        }
+      ]
+    },
+    {
       "id": "output-0148",
       "at": "01:48.000",
       "rules": [
+        {
+          "type": "literal",
+          "text": "魔法放出"
+        },
+        {
+          "type": "literal",
+          "text": "劈啪啪暴雷 / 扩大大冰封预兆"
+        },
         {
           "type": "map",
           "input": "kefka-thunder",
@@ -411,6 +406,36 @@
             "true": "月环",
             "false": "钢铁"
           }
+        }
+      ]
+    },
+    {
+      "id": "output-0152",
+      "at": "01:52.000",
+      "rules": [
+        {
+          "type": "literal",
+          "text": "混沌之水判定"
+        }
+      ]
+    },
+    {
+      "id": "output-0153",
+      "at": "01:53.000",
+      "rules": [
+        {
+          "type": "literal",
+          "text": "劈啪啪暴雷 / 扩大大冰封判定"
+        }
+      ]
+    },
+    {
+      "id": "output-0158",
+      "at": "01:58.000",
+      "rules": [
+        {
+          "type": "literal",
+          "text": "制裁之光 / 扑腾腾究极"
         }
       ]
     }
