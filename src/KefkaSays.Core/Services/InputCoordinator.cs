@@ -32,7 +32,7 @@ public sealed class InputCoordinator
             var logicalTime = _clock.LogicalTime;
             return _inputsByOrder.Values
                 .Where(input => !_state.HasInput(input.Id))
-                .Where(input => TimelineTime.Parse(input.EnableAt) <= logicalTime)
+                .Where(input => GetAvailableAt(input) <= logicalTime)
                 .OrderBy(input => input.Order)
                 .FirstOrDefault();
         }
@@ -76,5 +76,12 @@ public sealed class InputCoordinator
         _state.Reset();
         _synchronizer.Reset();
         _clock.Reset();
+    }
+
+    private static TimeSpan GetAvailableAt(InputConfig input)
+    {
+        var enableAt = TimelineTime.Parse(input.EnableAt);
+        var earlyWindow = TimeSpan.FromSeconds(Math.Max(0, input.EarlyEnableSeconds));
+        return enableAt - earlyWindow;
     }
 }

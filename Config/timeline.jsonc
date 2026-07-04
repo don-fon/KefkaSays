@@ -32,6 +32,22 @@
   },
   "mechanics": [
     {
+      "id": "kefka-noisy-soul-strike",
+      "region": "kefka",
+      "title": "闹哄哄魂击",
+      "start": "00:00.000",
+      "resolve": "00:05.000",
+      "inputs": []
+    },
+    {
+      "id": "kefka-strange-magic-1",
+      "region": "kefka",
+      "title": "玄乎乎魔法1",
+      "start": "00:09.000",
+      "resolve": "00:14.000",
+      "inputs": []
+    },
+    {
       "id": "chaos-grand-cross-1",
       "region": "chaos",
       "title": "大十字1",
@@ -42,6 +58,7 @@
           "id": "chaos1-truth",
           "order": 1,
           "enableAt": "00:10.000",
+          "earlyEnableSeconds": 5,
           "left": { "value": "true", "text": "真" },
           "right": { "value": "false", "text": "假" }
         },
@@ -49,6 +66,7 @@
           "id": "chaos1-duration",
           "order": 4,
           "enableAt": "00:19.000",
+          "earlyEnableSeconds": 5,
           "left": { "value": "short", "text": "短" },
           "right": { "value": "long", "text": "长" }
         }
@@ -57,14 +75,15 @@
     {
       "id": "exdeath-first",
       "region": "exdeath",
-      "title": "艾克斯迪司1",
+      "title": "海啸 / 烈焰",
       "start": "00:15.000",
-      "resolve": "00:30.000",
+      "resolve": "00:24.000",
       "inputs": [
         {
           "id": "exdeath1-truth",
           "order": 2,
           "enableAt": "00:15.000",
+          "earlyEnableSeconds": 5,
           "left": { "value": "true", "text": "真" },
           "right": { "value": "false", "text": "假" }
         },
@@ -72,10 +91,19 @@
           "id": "exdeath1-element",
           "order": 3,
           "enableAt": "00:15.000",
+          "earlyEnableSeconds": 5,
           "left": { "value": "fire", "text": "火" },
           "right": { "value": "water", "text": "水" }
         }
       ]
+    },
+    {
+      "id": "kefka-strange-magic-2",
+      "region": "kefka",
+      "title": "玄乎乎魔法2",
+      "start": "00:24.000",
+      "resolve": "00:29.000",
+      "inputs": []
     },
     {
       "id": "chaos-grand-cross-2",
@@ -88,6 +116,7 @@
           "id": "chaos2-truth",
           "order": 5,
           "enableAt": "00:25.000",
+          "earlyEnableSeconds": 5,
           "left": { "value": "true", "text": "真" },
           "right": { "value": "false", "text": "假" }
         }
@@ -96,48 +125,164 @@
     {
       "id": "exdeath-second",
       "region": "exdeath",
-      "title": "艾克斯迪司2",
+      "title": "烈焰 / 海啸",
       "start": "00:30.000",
-      "resolve": "00:45.000",
+      "resolve": "00:39.000",
       "inputs": [
         {
           "id": "exdeath2-truth",
           "order": 6,
           "enableAt": "00:30.000",
+          "earlyEnableSeconds": 5,
           "left": { "value": "true", "text": "真" },
           "right": { "value": "false", "text": "假" }
         }
       ]
     },
     {
-      "id": "kefka-thunder",
+      "id": "kefka-strange-magic-3",
       "region": "kefka",
-      "title": "劫啸暴雷",
-      "at": "01:12.000",
+      "title": "玄乎乎魔法3",
+      "start": "00:39.000",
+      "resolve": "00:44.000",
+      "inputs": []
+    },
+    {
+      "id": "chaos-grand-cross-3",
+      "region": "chaos",
+      "title": "大十字3",
+      "start": "00:39.000",
+      "resolve": "00:48.000",
+      "inputs": []
+    },
+    {
+      "id": "exdeath-flood-of-nothing",
+      "region": "exdeath",
+      "title": "无之泛滥（鸳鸯锅）",
+      "start": "00:55.000",
+      "resolve": "01:01.000",
+      "inputs": []
+    },
+    {
+      "id": "global-allagan-field-or-beyond-death",
+      "region": "kefka",
+      "title": "亚拉戈领域 / 超越死亡",
+      "at": "01:04.000",
+      "inputs": []
+    },
+    {
+      "id": "kefka-magic-storage",
+      "region": "kefka",
+      "title": "魔法存储",
+      "start": "01:06.000",
+      "resolve": "01:09.000",
+      "inputs": []
+    },
+    {
+      "id": "kefka-thunder-cast",
+      "region": "kefka",
+      "title": "劈啪啪暴雷",
+      "start": "01:12.000",
+      "resolve": "01:17.000",
       "inputs": [
         {
           "id": "kefka-thunder",
           "order": 7,
           "enableAt": "01:12.000",
+          "earlyEnableSeconds": 5,
           "left": { "value": "true", "text": "真" },
           "right": { "value": "false", "text": "假" }
         }
       ]
     },
     {
-      "id": "kefka-ice",
+      "id": "curse-howl-1",
+      "region": "kefka",
+      "title": "诅咒之嚎",
+      "at": "01:18.000",
+      "inputs": []
+    },
+    {
+      "id": "kefka-ultimate-1",
+      "region": "kefka",
+      "title": "扑腾腾究极",
+      "start": "01:22.000",
+      "resolve": "01:27.000",
+      "inputs": []
+    },
+    {
+      "id": "chaos-fire-place",
+      "region": "chaos",
+      "title": "混沌之火放置",
+      "at": "01:24.000",
+      "inputs": []
+    },
+    {
+      "id": "chaos-fire-resolve",
+      "region": "chaos",
+      "title": "混沌之火判定",
+      "at": "01:29.000",
+      "inputs": []
+    },
+    {
+      "id": "kefka-ice-cast",
       "region": "kefka",
       "title": "扩大大冰封",
-      "at": "01:30.000",
+      "start": "01:30.000",
+      "resolve": "01:34.000",
       "inputs": [
         {
           "id": "kefka-ice",
           "order": 8,
           "enableAt": "01:30.000",
+          "earlyEnableSeconds": 5,
           "left": { "value": "true", "text": "真" },
           "right": { "value": "false", "text": "假" }
         }
       ]
+    },
+    {
+      "id": "kefka-magic-release",
+      "region": "kefka",
+      "title": "魔法放出",
+      "start": "01:41.000",
+      "resolve": "01:48.000",
+      "inputs": []
+    },
+    {
+      "id": "curse-howl-2",
+      "region": "kefka",
+      "title": "诅咒之嚎",
+      "at": "01:42.000",
+      "inputs": []
+    },
+    {
+      "id": "chaos-water-place",
+      "region": "chaos",
+      "title": "混沌之水放置",
+      "at": "01:47.000",
+      "inputs": []
+    },
+    {
+      "id": "chaos-water-resolve",
+      "region": "chaos",
+      "title": "混沌之水判定",
+      "at": "01:52.000",
+      "inputs": []
+    },
+    {
+      "id": "kefka-stored-magic-resolve",
+      "region": "kefka",
+      "title": "劈啪啪暴雷 / 扩大大冰封判定",
+      "at": "01:53.000",
+      "inputs": []
+    },
+    {
+      "id": "kefka-enrage-or-ultimate",
+      "region": "kefka",
+      "title": "制裁之光 / 扑腾腾究极",
+      "at": "01:58.000",
+      "inputs": []
     }
   ],
   "outputs": [
@@ -244,16 +389,16 @@
           "type": "map",
           "input": "kefka-thunder",
           "map": {
-            "true": "眼静",
-            "false": "眼动"
+            "true": "暴雷：真",
+            "false": "暴雷：假"
           }
         },
         {
           "type": "map",
           "input": "kefka-ice",
           "map": {
-            "true": "眼静",
-            "false": "眼动"
+            "true": "大冰封：真",
+            "false": "大冰封：假"
           }
         },
         {

@@ -106,6 +106,35 @@ public sealed class FightClockInputCoordinatorTests
     }
 
     [Fact]
+    public void InputWithoutEarlyEnableSecondsWaitsUntilEnableAt()
+    {
+        var (clock, coordinator, _) = CreateCoordinator(CreateConfig(
+            Input("first", 1, "00:20.000")));
+
+        Assert.Equal(TimeSpan.FromSeconds(15), clock.LogicalTime);
+        Assert.Null(coordinator.CurrentInput);
+    }
+
+    [Fact]
+    public void InputWithEarlyEnableSecondsCanOpenBeforeEnableAt()
+    {
+        var (_, coordinator, _) = CreateCoordinator(CreateConfig(
+            Input("first", 1, "00:20.000", earlyEnableSeconds: 5)));
+
+        Assert.Equal("first", coordinator.CurrentInput?.Id);
+    }
+
+    [Fact]
+    public void EarlyInputAvailabilityPreservesGlobalOrder()
+    {
+        var (_, coordinator, _) = CreateCoordinator(CreateConfig(
+            Input("first", 1, "00:15.000"),
+            Input("second", 2, "00:30.000", earlyEnableSeconds: 20)));
+
+        Assert.Equal("first", coordinator.CurrentInput?.Id);
+    }
+
+    [Fact]
     public async Task SmoothCorrectionDoesNotMoveLogicalTimeBackward()
     {
         var (clock, coordinator, manualTime) = await CreateCoordinatorAsync();
@@ -131,6 +160,77 @@ public sealed class FightClockInputCoordinatorTests
             config.Sync.CorrectionSpeedPerSecond);
         var coordinator = new InputCoordinator(config, clock, new TimelineSynchronizer(config));
         return (clock, coordinator, manualTime);
+    }
+
+    private static (FightClock Clock, InputCoordinator Coordinator, ManualMonotonicClock ManualTime) CreateCoordinator(TimelineConfig config)
+    {
+        var manualTime = new ManualMonotonicClock();
+        var clock = new FightClock(
+            manualTime,
+            TimelineTime.Parse(config.Clock.InitialTime),
+            config.Sync.CorrectionSpeedPerSecond);
+        var coordinator = new InputCoordinator(config, clock, new TimelineSynchronizer(config));
+        return (clock, coordinator, manualTime);
+    }
+
+    private static TimelineConfig CreateConfig(params InputConfig[] inputs)
+    {
+        return new TimelineConfig
+        {
+            Version = 1,
+            Name = "Test",
+            Clock = new ClockConfig
+            {
+                InitialTime = "00:15.000",
+                StartMode = "FirstValidInput",
+                RefreshIntervalMs = 50
+            },
+            Sync = new SyncConfig
+            {
+                Enabled = true,
+                MaxInputDelaySeconds = 10,
+                MaxCorrectionPerInputSeconds = 0.5,
+                MaxTotalCorrectionSeconds = 2,
+                CorrectionSpeedPerSecond = 0.25
+            },
+            Display = new DisplayConfig
+            {
+                MechanicShowBeforeSeconds = 8,
+                MechanicKeepAfterSeconds = 8,
+                OutputShowBeforeSeconds = 5,
+                OutputKeepAfterSeconds = 3,
+                MaxCardsPerRegion = 2
+            },
+            Regions = new Dictionary<string, RegionConfig>
+            {
+                ["test"] = new() { Title = "Test", Position = "TopLeft" }
+            },
+            Mechanics =
+            [
+                new MechanicConfig
+                {
+                    Id = "test-mechanic",
+                    Region = "test",
+                    Title = "Test Mechanic",
+                    Start = "00:10.000",
+                    Resolve = "00:40.000",
+                    Inputs = inputs.ToList()
+                }
+            ]
+        };
+    }
+
+    private static InputConfig Input(string id, int order, string enableAt, double earlyEnableSeconds = 0)
+    {
+        return new InputConfig
+        {
+            Id = id,
+            Order = order,
+            EnableAt = enableAt,
+            EarlyEnableSeconds = earlyEnableSeconds,
+            Left = new InputOption { Value = "left", Text = "Left" },
+            Right = new InputOption { Value = "right", Text = "Right" }
+        };
     }
 
     private static string FindRepoFile(params string[] pathParts)

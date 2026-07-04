@@ -27,7 +27,7 @@ public sealed class OutputRuleEvaluatorTests
         Assert.Equal(["钢铁"], Evaluate(config, evaluator, "output-0124", state));
         Assert.Equal(["水出 · 闲动", "眼动"], Evaluate(config, evaluator, "output-0134", state));
         Assert.Equal(["人后"], Evaluate(config, evaluator, "output-0142", state));
-        Assert.Equal(["眼静", "眼动", "钢铁"], Evaluate(config, evaluator, "output-0148", state));
+        Assert.Equal(["暴雷：真", "大冰封：假", "钢铁"], Evaluate(config, evaluator, "output-0148", state));
     }
 
     [Fact]
@@ -39,10 +39,7 @@ public sealed class OutputRuleEvaluatorTests
         var lines = Evaluate(config, evaluator, "output-0118", new FightState());
 
         Assert.Single(lines);
-        Assert.Contains("缺少输入", lines[0]);
-        Assert.Contains("大十字1", lines[0]);
-        Assert.Contains("真 / 假", lines[0]);
-        Assert.DoesNotContain("鐪", lines[0]);
+        Assert.Equal("缺少输入：大十字1（真 / 假）", lines[0]);
     }
 
     [Fact]

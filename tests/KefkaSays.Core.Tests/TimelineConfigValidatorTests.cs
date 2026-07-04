@@ -72,6 +72,28 @@ public sealed class TimelineConfigValidatorTests
         Assert.All(CollectUserFacingText(config), AssertReadableText);
     }
 
+    [Fact]
+    public async Task OfficialTimelineConfigContainsCorrectedEvents()
+    {
+        var config = await _loader.LoadAsync(FindRepoFile("Config", "timeline.jsonc"));
+
+        Assert.Contains(config.Mechanics, mechanic =>
+            mechanic.Id == "kefka-noisy-soul-strike" &&
+            mechanic.Start == "00:00.000" &&
+            mechanic.Resolve == "00:05.000");
+        Assert.Contains(config.Mechanics, mechanic =>
+            mechanic.Id == "chaos-grand-cross-3" &&
+            mechanic.Start == "00:39.000" &&
+            mechanic.Resolve == "00:48.000");
+        Assert.Contains(config.Mechanics, mechanic =>
+            mechanic.Id == "kefka-magic-release" &&
+            mechanic.Start == "01:41.000" &&
+            mechanic.Resolve == "01:48.000");
+        Assert.Contains(config.Mechanics, mechanic =>
+            mechanic.Id == "kefka-enrage-or-ultimate" &&
+            mechanic.At == "01:58.000");
+    }
+
     private static string FindRepoFile(params string[] pathParts)
     {
         var directory = new DirectoryInfo(AppContext.BaseDirectory);
@@ -133,7 +155,7 @@ public sealed class TimelineConfigValidatorTests
 
     private static void AssertReadableText(string text)
     {
-        string[] mojibakeMarkers = ["鐪", "鍋", "鑹", "鍑", "閻", "閸", "�"];
+        string[] mojibakeMarkers = ["鐪", "鍋", "鑹", "鍑", "閻", "閸", "閼", "闁", "锟", "�"];
         Assert.All(mojibakeMarkers, marker => Assert.DoesNotContain(marker, text));
     }
 }

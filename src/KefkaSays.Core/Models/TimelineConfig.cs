@@ -74,6 +74,7 @@ public sealed record InputConfig
     public string Id { get; init; } = "";
     public int Order { get; init; }
     public string EnableAt { get; init; } = "";
+    public double EarlyEnableSeconds { get; init; }
     public InputOption Left { get; init; } = new();
     public InputOption Right { get; init; } = new();
 
