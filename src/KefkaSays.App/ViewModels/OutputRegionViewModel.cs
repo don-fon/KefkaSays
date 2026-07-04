@@ -1,20 +1,15 @@
+using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using KefkaSays.Core.Models;
 using KefkaSays.Core.Services;
 
 namespace KefkaSays.App.ViewModels;
 
-public sealed partial class OutputRegionViewModel : ObservableObject
+public sealed class OutputRegionViewModel
 {
     private readonly OutputLifecycleTracker _tracker;
     private readonly FightState _state;
     private readonly IFightClock _clock;
-
-    [ObservableProperty]
-    private string _outputText = "";
-
-    [ObservableProperty]
-    private double _progress;
 
     public OutputRegionViewModel(OutputLifecycleTracker tracker, FightState state, IFightClock clock)
     {
@@ -24,10 +19,36 @@ public sealed partial class OutputRegionViewModel : ObservableObject
         Refresh();
     }
 
+    public ObservableCollection<OutputItemViewModel> VisibleOutputs { get; } = [];
+
     public void Refresh()
     {
-        var output = _tracker.GetVisibleOutputs(_clock.LogicalTime, _state).LastOrDefault();
-        OutputText = output is null ? "" : string.Join(Environment.NewLine, output.Lines);
-        Progress = output?.Progress ?? 0;
+        var outputs = _tracker.GetVisibleOutputs(_clock.LogicalTime, _state);
+        VisibleOutputs.Clear();
+        foreach (var output in outputs)
+        {
+            VisibleOutputs.Add(new OutputItemViewModel(
+                output.OutputId,
+                string.Join(Environment.NewLine, output.Lines),
+                output.Progress));
+        }
     }
+}
+
+public sealed partial class OutputItemViewModel : ObservableObject
+{
+    public OutputItemViewModel(string outputId, string text, double progress)
+    {
+        OutputId = outputId;
+        Text = text;
+        Progress = progress;
+    }
+
+    public string OutputId { get; }
+
+    [ObservableProperty]
+    private string _text;
+
+    [ObservableProperty]
+    private double _progress;
 }

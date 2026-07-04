@@ -3,9 +3,25 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              IsHitTestVisible="False">
     <Grid Style="{StaticResource OutputPanelStyle}">
-        <StackPanel>
-            <ProgressBar Height="8" Maximum="1" Value="{Binding Progress}" />
-            <TextBlock Text="{Binding OutputText}" Style="{StaticResource OutputTextStyle}" />
-        </StackPanel>
+        <ItemsControl ItemsSource="{Binding VisibleOutputs}" Margin="10,8,10,8">
+            <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                    <Border Margin="0,0,0,8"
+                            Padding="8,6"
+                            Background="#551F2733"
+                            BorderBrush="#55485968"
+                            BorderThickness="1"
+                            CornerRadius="4">
+                        <StackPanel>
+                            <ProgressBar Height="6" Maximum="1" Value="{Binding Progress}" />
+                            <TextBlock Text="{Binding Text}"
+                                       Style="{StaticResource OutputTextStyle}"
+                                       FontSize="20"
+                                       Margin="0,8,0,0" />
+                        </StackPanel>
+                    </Border>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
     </Grid>
 </UserControl>
