@@ -184,6 +184,9 @@ public sealed partial class InputRowViewModel : ObservableObject
     private bool _isActive;
 
     [ObservableProperty]
+    private bool _isHighlighted;
+
+    [ObservableProperty]
     private bool _isCompleted;
 
     public IAsyncRelayCommand SubmitLeftCommand { get; }
@@ -194,6 +197,7 @@ public sealed partial class InputRowViewModel : ObservableObject
     {
         RecordedValue = state.RecordedValue ?? "";
         IsActive = state.IsActive;
+        IsHighlighted = state.IsActive;
         IsCompleted = state.IsCompleted;
     }
 

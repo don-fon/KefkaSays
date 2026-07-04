@@ -33,6 +33,27 @@ public sealed class MechanicRegionViewModelTests
     }
 
     [Fact]
+    public async Task ActiveInputRowIsHighlighted()
+    {
+        var (config, service, writer) = await CreateServicesAsync();
+        await using (writer)
+        {
+            var chaos = new MechanicRegionViewModel(config, "chaos", service);
+            var exdeath = new MechanicRegionViewModel(config, "exdeath", service);
+
+            var activeInput = Assert.Single(
+                chaos.Cards.SelectMany(card => card.Inputs),
+                input => input.InputId == "chaos1-truth");
+
+            Assert.True(activeInput.IsActive);
+            Assert.True(activeInput.IsHighlighted);
+            Assert.DoesNotContain(
+                exdeath.Cards.SelectMany(card => card.Inputs),
+                input => input.IsHighlighted);
+        }
+    }
+
+    [Fact]
     public async Task MouseCommandRecordsInputThroughSharedSubmissionService()
     {
         var (config, service, writer) = await CreateServicesAsync();

@@ -32,6 +32,42 @@
         <Setter Property="Padding" Value="8,0" />
         <Setter Property="FontSize" Value="13" />
         <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Foreground" Value="#FFD9E2EF" />
+        <Setter Property="Background" Value="#26354452" />
+        <Setter Property="BorderBrush" Value="#4F6B7F96" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="Opacity" Value="0.55" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Border x:Name="Root"
+                            Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            CornerRadius="4">
+                        <ContentPresenter HorizontalAlignment="Center"
+                                          VerticalAlignment="Center"
+                                          Margin="{TemplateBinding Padding}"
+                                          RecognizesAccessKey="True" />
+                    </Border>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+        <Style.Triggers>
+            <DataTrigger Binding="{Binding IsHighlighted}" Value="True">
+                <Setter Property="Foreground" Value="#FFFFFFFF" />
+                <Setter Property="Background" Value="#B5526B2E" />
+                <Setter Property="BorderBrush" Value="#FFFFD36A" />
+                <Setter Property="BorderThickness" Value="2" />
+                <Setter Property="Opacity" Value="1" />
+            </DataTrigger>
+            <Trigger Property="IsEnabled" Value="False">
+                <Setter Property="Opacity" Value="0.35" />
+                <Setter Property="Foreground" Value="#FF8794A6" />
+                <Setter Property="Background" Value="#1F2D3744" />
+                <Setter Property="BorderBrush" Value="#3346586D" />
+            </Trigger>
+        </Style.Triggers>
     </Style>
     <Style x:Key="MechanicCardStyle" TargetType="Border">
         <Setter Property="Background" Value="#661F2733" />
