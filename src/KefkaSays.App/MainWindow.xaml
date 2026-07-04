@@ -10,7 +10,6 @@
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
-            <RowDefinition Height="*" />
         </Grid.RowDefinitions>
         <TextBlock x:Name="CurrentInputText"
                    Text="Ready"
@@ -20,9 +19,5 @@
             <Button Content="Left" Width="96" Margin="0,0,8,0" Click="SubmitLeft" />
             <Button Content="Right" Width="96" Click="SubmitRight" />
         </StackPanel>
-        <TextBlock x:Name="LastResultText"
-                   Grid.Row="2"
-                   Margin="0,12,0,0"
-                   TextWrapping="Wrap" />
     </Grid>
 </Window>

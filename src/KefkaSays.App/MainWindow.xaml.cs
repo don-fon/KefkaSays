@@ -21,10 +21,7 @@ public partial class MainWindow : Window
 
     private async void Submit(InputSide side)
     {
-        var result = await _inputSubmissionService.SubmitAsync(side, InputSource.Mouse);
-        LastResultText.Text = result.Accepted
-            ? $"Accepted {result.Input!.InputId}: {result.Input.Value}"
-            : result.RejectionReason;
+        await _inputSubmissionService.SubmitAsync(side, InputSource.Mouse);
         Refresh();
     }
 
@@ -33,6 +30,6 @@ public partial class MainWindow : Window
         var current = _inputSubmissionService.CurrentInput;
         CurrentInputText.Text = current is null
             ? "No active input"
-            : $"{current.Id}: {current.DisplayText}";
+            : current.DisplayText;
     }
 }

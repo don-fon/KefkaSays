@@ -46,7 +46,6 @@ public sealed class MechanicRegionViewModelTests
             await activeInput.SubmitLeftCommand.ExecuteAsync(null);
 
             Assert.Equal("true", service.State.Inputs["chaos1-truth"].Value);
-            Assert.Contains("chaos1-truth", chaos.LastResultText);
         }
     }
 

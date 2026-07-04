@@ -14,9 +14,6 @@ public sealed partial class MechanicRegionViewModel : ObservableObject
     private readonly string _regionKey;
     private readonly Func<InputSide, Task> _submitAsync;
 
-    [ObservableProperty]
-    private string _lastResultText = "";
-
     public MechanicRegionViewModel(TimelineConfig config, string regionKey, InputSubmissionService inputSubmissionService)
     {
         _regionKey = regionKey;
@@ -56,10 +53,7 @@ public sealed partial class MechanicRegionViewModel : ObservableObject
 
     private async Task SubmitAsync(InputSide side)
     {
-        var result = await _inputSubmissionService.SubmitAsync(side, InputSource.Mouse);
-        LastResultText = result.Accepted
-            ? $"{result.Input!.InputId}: {result.Input.Value}"
-            : result.RejectionReason ?? "";
+        await _inputSubmissionService.SubmitAsync(side, InputSource.Mouse);
         Refresh();
     }
 

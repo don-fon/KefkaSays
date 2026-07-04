@@ -6,7 +6,6 @@
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto" />
                 <RowDefinition Height="*" />
-                <RowDefinition Height="Auto" />
             </Grid.RowDefinitions>
             <TextBlock Text="{Binding Title}" Style="{StaticResource OverlayTitleStyle}" />
             <ItemsControl Grid.Row="1" ItemsSource="{Binding Cards}" Margin="10,0,10,0">
@@ -59,7 +58,6 @@
                     </DataTemplate>
                 </ItemsControl.ItemTemplate>
             </ItemsControl>
-            <TextBlock Grid.Row="2" Text="{Binding LastResultText}" Style="{StaticResource OverlayCaptionStyle}" />
         </Grid>
     </Grid>
 </UserControl>
