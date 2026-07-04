@@ -54,6 +54,13 @@
             </Setter.Value>
         </Setter>
         <Style.Triggers>
+            <Trigger Property="Tag" Value="True">
+                <Setter Property="Foreground" Value="#FFFFFFFF" />
+                <Setter Property="Background" Value="#8F1F6B5C" />
+                <Setter Property="BorderBrush" Value="#FF61E6C5" />
+                <Setter Property="BorderThickness" Value="2" />
+                <Setter Property="Opacity" Value="0.95" />
+            </Trigger>
             <DataTrigger Binding="{Binding IsHighlighted}" Value="True">
                 <Setter Property="Foreground" Value="#FFFFFFFF" />
                 <Setter Property="Background" Value="#B5526B2E" />
@@ -67,6 +74,17 @@
                 <Setter Property="Background" Value="#1F2D3744" />
                 <Setter Property="BorderBrush" Value="#3346586D" />
             </Trigger>
+            <MultiTrigger>
+                <MultiTrigger.Conditions>
+                    <Condition Property="IsEnabled" Value="False" />
+                    <Condition Property="Tag" Value="True" />
+                </MultiTrigger.Conditions>
+                <Setter Property="Opacity" Value="0.95" />
+                <Setter Property="Foreground" Value="#FFFFFFFF" />
+                <Setter Property="Background" Value="#8F1F6B5C" />
+                <Setter Property="BorderBrush" Value="#FF61E6C5" />
+                <Setter Property="BorderThickness" Value="2" />
+            </MultiTrigger>
         </Style.Triggers>
     </Style>
     <Style x:Key="MechanicCardStyle" TargetType="Border">

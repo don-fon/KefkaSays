@@ -33,7 +33,7 @@ public sealed class MechanicRegionViewModelTests
     }
 
     [Fact]
-    public async Task ActiveInputRowIsHighlighted()
+    public async Task ActiveInputRowIsHighlightedWithoutSelectedOption()
     {
         var (config, service, writer) = await CreateServicesAsync();
         await using (writer)
@@ -47,6 +47,8 @@ public sealed class MechanicRegionViewModelTests
 
             Assert.True(activeInput.IsActive);
             Assert.True(activeInput.IsHighlighted);
+            Assert.False(activeInput.IsLeftSelected);
+            Assert.False(activeInput.IsRightSelected);
             Assert.DoesNotContain(
                 exdeath.Cards.SelectMany(card => card.Inputs),
                 input => input.IsHighlighted);
@@ -54,7 +56,7 @@ public sealed class MechanicRegionViewModelTests
     }
 
     [Fact]
-    public async Task MouseCommandRecordsInputThroughSharedSubmissionService()
+    public async Task SelectedLeftOptionUsesSelectedStateAfterSubmission()
     {
         var (config, service, writer) = await CreateServicesAsync();
         await using (writer)
@@ -66,7 +68,32 @@ public sealed class MechanicRegionViewModelTests
 
             await activeInput.SubmitLeftCommand.ExecuteAsync(null);
 
+            var completedInput = chaos.Cards.SelectMany(card => card.Inputs).Single(input => input.InputId == "chaos1-truth");
+            Assert.False(completedInput.IsActive);
+            Assert.False(completedInput.IsHighlighted);
+            Assert.True(completedInput.IsLeftSelected);
+            Assert.False(completedInput.IsRightSelected);
             Assert.Equal("true", service.State.Inputs["chaos1-truth"].Value);
+        }
+    }
+
+    [Fact]
+    public async Task SelectedRightOptionUsesSelectedStateAfterSubmission()
+    {
+        var (config, service, writer) = await CreateServicesAsync();
+        await using (writer)
+        {
+            var chaos = new MechanicRegionViewModel(config, "chaos", service);
+            var activeInput = Assert.Single(
+                chaos.Cards.SelectMany(card => card.Inputs),
+                input => input.IsActive);
+
+            await activeInput.SubmitRightCommand.ExecuteAsync(null);
+
+            var completedInput = chaos.Cards.SelectMany(card => card.Inputs).Single(input => input.InputId == "chaos1-truth");
+            Assert.False(completedInput.IsLeftSelected);
+            Assert.True(completedInput.IsRightSelected);
+            Assert.Equal("false", service.State.Inputs["chaos1-truth"].Value);
         }
     }
 

@@ -62,6 +62,7 @@ public sealed class TimelineDisplayService
                     input.Left.Text,
                     input.Right.Text,
                     accepted?.Value,
+                    accepted?.Side,
                     isActive,
                     accepted is not null);
             })

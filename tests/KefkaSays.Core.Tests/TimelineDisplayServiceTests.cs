@@ -46,6 +46,25 @@ public sealed class TimelineDisplayServiceTests
         Assert.Contains(cards[0].Inputs, input => input.InputId == "chaos1-truth" && input.IsActive);
     }
 
+    [Fact]
+    public async Task CompletedInputRowsExposeSelectedSide()
+    {
+        var config = await LoadConfigAsync();
+        var service = new TimelineDisplayService(config);
+        var state = new FightState();
+        state.Accept(new AcceptedInput("chaos1-truth", "false", InputSide.Right, InputSource.Mouse, TimeSpan.Zero));
+
+        var cards = service.GetVisibleMechanicCards(
+            "chaos",
+            TimeSpan.FromSeconds(18),
+            state,
+            activeInput: null);
+
+        var input = cards.SelectMany(card => card.Inputs).Single(row => row.InputId == "chaos1-truth");
+        Assert.True(input.IsCompleted);
+        Assert.Equal(InputSide.Right, input.SelectedSide);
+    }
+
     private async Task<TimelineConfig> LoadConfigAsync()
     {
         return await _loader.LoadAsync(FindRepoFile("Config", "timeline.jsonc"));

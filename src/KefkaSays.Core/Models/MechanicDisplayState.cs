@@ -15,5 +15,6 @@ public sealed record InputRowState(
     string LeftText,
     string RightText,
     string? RecordedValue,
+    InputSide? SelectedSide,
     bool IsActive,
     bool IsCompleted);
