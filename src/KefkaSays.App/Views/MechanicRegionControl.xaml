@@ -8,7 +8,7 @@
                 <RowDefinition Height="*" />
             </Grid.RowDefinitions>
             <TextBlock Text="{Binding Title}" Style="{StaticResource OverlayTitleStyle}" />
-            <ItemsControl Grid.Row="1" ItemsSource="{Binding Cards}" Margin="10,0,10,0">
+            <ItemsControl Grid.Row="1" ItemsSource="{Binding Cards}" Margin="9,0,9,0">
                 <ItemsControl.ItemTemplate>
                     <DataTemplate>
                         <Border Style="{StaticResource MechanicCardStyle}" Opacity="{Binding Opacity}">
@@ -20,7 +20,7 @@
                                 </Grid.RowDefinitions>
                                 <TextBlock Text="{Binding Title}"
                                            Foreground="#FFFFFFFF"
-                                           FontSize="15"
+                                           FontSize="14"
                                            FontWeight="SemiBold"
                                            TextTrimming="CharacterEllipsis" />
                                 <ProgressBar Grid.Row="1"
@@ -28,11 +28,11 @@
                                              Minimum="0"
                                              Maximum="100"
                                              Height="5"
-                                             Margin="0,5,0,6" />
+                                             Margin="0,4,0,5" />
                                 <ItemsControl Grid.Row="2" ItemsSource="{Binding Inputs}">
                                     <ItemsControl.ItemTemplate>
                                         <DataTemplate>
-                                            <Grid Margin="0,0,0,4">
+                                            <Grid Margin="0,0,0,3">
                                                 <Grid.ColumnDefinitions>
                                                     <ColumnDefinition Width="*" />
                                                     <ColumnDefinition Width="8" />

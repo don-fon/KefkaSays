@@ -42,6 +42,32 @@ public sealed class OverlayShellStructureTests
         Assert.Contains("x:Name=\"OutputHost\" Grid.Row=\"1\" Grid.Column=\"1\"", shellXaml);
     }
 
+    [Fact]
+    public void OverlayShellDefaultHeightSupportsTwoCardQuadrants()
+    {
+        var repo = FindRepoDirectory();
+        var shellXaml = File.ReadAllText(Path.Combine(repo, "src", "KefkaSays.App", "Views", "OverlayShellWindow.xaml"));
+
+        Assert.Contains("Height=\"560\"", shellXaml);
+        Assert.Contains("MinHeight=\"560\"", shellXaml);
+    }
+
+    [Fact]
+    public void MechanicRegionUsesCompactCardChrome()
+    {
+        var repo = FindRepoDirectory();
+        var stylesXaml = File.ReadAllText(Path.Combine(repo, "src", "KefkaSays.App", "Themes", "OverlayStyles.xaml"));
+        var regionXaml = File.ReadAllText(Path.Combine(repo, "src", "KefkaSays.App", "Views", "MechanicRegionControl.xaml"));
+
+        Assert.Contains("<Setter Property=\"FontSize\" Value=\"16\" />", stylesXaml);
+        Assert.Contains("<Setter Property=\"Height\" Value=\"24\" />", stylesXaml);
+        Assert.Contains("<Setter Property=\"Padding\" Value=\"7,5\" />", stylesXaml);
+        Assert.Contains("<Setter Property=\"Margin\" Value=\"0,0,0,4\" />", stylesXaml);
+        Assert.Contains("FontSize=\"14\"", regionXaml);
+        Assert.Contains("Margin=\"0,4,0,5\"", regionXaml);
+        Assert.Contains("Margin=\"0,0,0,3\"", regionXaml);
+    }
+
     private static string FindRepoDirectory()
     {
         var directory = new DirectoryInfo(AppContext.BaseDirectory);
