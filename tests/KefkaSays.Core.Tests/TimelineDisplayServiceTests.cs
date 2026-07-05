@@ -94,6 +94,27 @@ public sealed class TimelineDisplayServiceTests
     }
 
     [Fact]
+    public void ActivePostResolveInputCardIsRetainedWhenRegionHasTooManyVisibleMechanics()
+    {
+        var config = TestTimelineConfigFactory.CreateTimelineDisplayConfig();
+        var service = new TimelineDisplayService(config);
+        var state = new FightState();
+        state.Accept(new AcceptedInput("chaos1-truth", "true", InputSide.Left, InputSource.Mouse, TimeSpan.FromSeconds(15)));
+
+        var cards = service.GetVisibleMechanicCards(
+            "chaos",
+            TimeSpan.FromSeconds(40),
+            state,
+            activeInput: config.Inputs.First(input => input.Id == "chaos1-duration"));
+
+        Assert.Equal(2, cards.Count);
+        var retained = cards.Single(card => card.MechanicId == "chaos-grand-cross-1");
+        Assert.Equal(DisplayPhase.Current, retained.Phase);
+        Assert.True(retained.IsActive);
+        Assert.Contains(retained.Inputs, input => input.InputId == "chaos1-duration" && input.IsActive);
+    }
+
+    [Fact]
     public void LatePostResolveInputCompletionExtendsMechanicRetention()
     {
         var config = TestTimelineConfigFactory.CreateTimelineDisplayConfig();

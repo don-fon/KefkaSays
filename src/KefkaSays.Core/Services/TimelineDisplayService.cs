@@ -26,7 +26,9 @@ public sealed class TimelineDisplayService
             .Select(mechanic => CreateVisibleCard(mechanic, logicalTime, state, activeInputId, showBefore, keepAfter))
             .Where(card => card is not null)
             .Select(card => card!)
-            .OrderBy(card => Math.Abs((card.DisplayTime - logicalTime).TotalMilliseconds))
+            .OrderByDescending(card => card.IsActive)
+            .ThenBy(card => GetDisplayPriority(card.Phase))
+            .ThenBy(card => Math.Abs((card.DisplayTime - logicalTime).TotalMilliseconds))
             .ThenBy(card => card.DisplayTime)
             .Take(_config.Display.MaxCardsPerRegion)
             .OrderBy(card => card.DisplayTime)
@@ -105,6 +107,14 @@ public sealed class TimelineDisplayService
             ? DisplayPhase.Current
             : DisplayPhase.Past;
     }
+
+    private static int GetDisplayPriority(DisplayPhase phase) => phase switch
+    {
+        DisplayPhase.Current => 0,
+        DisplayPhase.Upcoming => 1,
+        DisplayPhase.Past => 2,
+        _ => 3
+    };
 
     private static bool HasPendingEnabledInput(MechanicConfig mechanic, FightState state, TimeSpan logicalTime)
     {
