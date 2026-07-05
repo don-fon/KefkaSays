@@ -9,9 +9,16 @@
             </Grid.RowDefinitions>
             <TextBlock Text="{Binding Title}" Style="{StaticResource OverlayTitleStyle}" />
             <ItemsControl Grid.Row="1" ItemsSource="{Binding Cards}" Margin="9,0,9,0">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <UniformGrid Rows="2" Columns="1" />
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
                 <ItemsControl.ItemTemplate>
                     <DataTemplate>
-                        <Border Style="{StaticResource MechanicCardStyle}" Opacity="{Binding Opacity}">
+                        <Border Style="{StaticResource MechanicCardStyle}"
+                                Opacity="{Binding Opacity}"
+                                Visibility="{Binding SlotVisibility}">
                             <Grid>
                                 <Grid.RowDefinitions>
                                     <RowDefinition Height="Auto" />

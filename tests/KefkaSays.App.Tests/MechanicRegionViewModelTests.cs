@@ -135,7 +135,34 @@ public sealed class MechanicRegionViewModelTests
         }
     }
 
+    [Fact]
+    public async Task SurvivingLowerCardKeepsItsSlotWhenUpperCardDisappears()
+    {
+        var (config, service, writer, manualClock) = await CreateServicesWithManualClockAsync(TimeSpan.FromSeconds(18));
+        await using (writer)
+        {
+            var chaos = new MechanicRegionViewModel(config, "chaos", service);
+
+            Assert.Equal("chaos-grand-cross-1", chaos.Cards[0].MechanicId);
+            Assert.Equal("chaos-grand-cross-2", chaos.Cards[1].MechanicId);
+
+            manualClock.Advance(TimeSpan.FromSeconds(10));
+            chaos.Refresh();
+
+            Assert.True(chaos.Cards[0].IsPlaceholder);
+            Assert.Equal("chaos-grand-cross-2", chaos.Cards[1].MechanicId);
+            Assert.False(chaos.Cards[1].IsPlaceholder);
+        }
+    }
+
     private static async Task<(TimelineConfig Config, InputSubmissionService Service, SessionLogWriter Writer)> CreateServicesAsync(
+        TimeSpan? logicalTime = null)
+    {
+        var (config, service, writer, _) = await CreateServicesWithManualClockAsync(logicalTime);
+        return (config, service, writer);
+    }
+
+    private static async Task<(TimelineConfig Config, InputSubmissionService Service, SessionLogWriter Writer, ManualMonotonicClock ManualClock)> CreateServicesWithManualClockAsync(
         TimeSpan? logicalTime = null)
     {
         var configPath = FindRepoFile("Config", "timeline.jsonc");
@@ -150,7 +177,7 @@ public sealed class MechanicRegionViewModelTests
 
         var coordinator = new InputCoordinator(config, clock, new TimelineSynchronizer(config));
         var writer = await SessionLogWriter.CreateAsync(CreateTestSessionsRoot(), configPath);
-        return (config, new InputSubmissionService(coordinator, clock, writer), writer);
+        return (config, new InputSubmissionService(coordinator, clock, writer), writer, manualClock);
     }
 
     private static string CreateTestSessionsRoot()

@@ -1,4 +1,5 @@
 using System.Collections.ObjectModel;
+using System.Windows;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using KefkaSays.App.Services;
@@ -12,6 +13,7 @@ public sealed partial class MechanicRegionViewModel : ObservableObject
     private readonly TimelineDisplayService _displayService;
     private readonly InputSubmissionService _inputSubmissionService;
     private readonly string _regionKey;
+    private readonly int _maxCardSlots;
     private readonly Func<InputSide, Task> _submitAsync;
 
     public MechanicRegionViewModel(TimelineConfig config, string regionKey, InputSubmissionService inputSubmissionService)
@@ -19,8 +21,10 @@ public sealed partial class MechanicRegionViewModel : ObservableObject
         _regionKey = regionKey;
         _inputSubmissionService = inputSubmissionService;
         _displayService = new TimelineDisplayService(config);
+        _maxCardSlots = config.Display.MaxCardsPerRegion;
         _submitAsync = SubmitAsync;
         Title = config.Regions[regionKey].Title;
+        EnsureSlotCount();
         _inputSubmissionService.SubmissionCompleted += (_, _) => Refresh();
         Refresh();
     }
@@ -40,10 +44,7 @@ public sealed partial class MechanicRegionViewModel : ObservableObject
             _inputSubmissionService.CurrentInput);
 
         var hadActiveInput = HasActiveInput;
-        if (!TryUpdateCards(cards))
-        {
-            RebuildCards(cards);
-        }
+        ApplyCardsToSlots(cards);
 
         if (hadActiveInput != HasActiveInput)
         {
@@ -57,30 +58,61 @@ public sealed partial class MechanicRegionViewModel : ObservableObject
         Refresh();
     }
 
-    private bool TryUpdateCards(IReadOnlyList<MechanicCardState> cards)
+    private void EnsureSlotCount()
     {
-        if (Cards.Count != cards.Count)
+        while (Cards.Count < _maxCardSlots)
         {
-            return false;
+            Cards.Add(MechanicCardViewModel.CreatePlaceholder(_submitAsync));
         }
 
-        for (var index = 0; index < cards.Count; index++)
+        while (Cards.Count > _maxCardSlots)
         {
-            if (!Cards[index].TryUpdate(cards[index]))
-            {
-                return false;
-            }
+            Cards.RemoveAt(Cards.Count - 1);
         }
-
-        return true;
     }
 
-    private void RebuildCards(IReadOnlyList<MechanicCardState> cards)
+    private void ApplyCardsToSlots(IReadOnlyList<MechanicCardState> cards)
     {
-        Cards.Clear();
-        foreach (var card in cards)
+        EnsureSlotCount();
+
+        var remaining = cards.ToList();
+        var assigned = new bool[Cards.Count];
+
+        for (var slot = 0; slot < Cards.Count; slot++)
         {
-            Cards.Add(new MechanicCardViewModel(card, _submitAsync));
+            if (Cards[slot].IsPlaceholder)
+            {
+                continue;
+            }
+
+            var index = remaining.FindIndex(card =>
+                string.Equals(card.MechanicId, Cards[slot].MechanicId, StringComparison.OrdinalIgnoreCase));
+            if (index < 0)
+            {
+                continue;
+            }
+
+            Cards[slot].Update(remaining[index]);
+            remaining.RemoveAt(index);
+            assigned[slot] = true;
+        }
+
+        for (var slot = 0; slot < Cards.Count; slot++)
+        {
+            if (assigned[slot])
+            {
+                continue;
+            }
+
+            if (remaining.Count > 0)
+            {
+                Cards[slot].Update(remaining[0]);
+                remaining.RemoveAt(0);
+            }
+            else
+            {
+                Cards[slot].Clear();
+            }
         }
 
         OnPropertyChanged(nameof(HasActiveInput));
@@ -93,17 +125,24 @@ public sealed partial class MechanicCardViewModel : ObservableObject
         MechanicCardState state,
         Func<InputSide, Task> submitAsync)
     {
-        MechanicId = state.MechanicId;
-        Title = state.Title;
-        Inputs = state.Inputs
-            .Select(input => new InputRowViewModel(input, submitAsync))
-            .ToList();
+        _submitAsync = submitAsync;
         Update(state);
     }
 
-    public string MechanicId { get; }
+    private readonly Func<InputSide, Task> _submitAsync;
 
-    public string Title { get; }
+    public static MechanicCardViewModel CreatePlaceholder(Func<InputSide, Task> submitAsync) => new(submitAsync);
+
+    private MechanicCardViewModel(Func<InputSide, Task> submitAsync)
+    {
+        _submitAsync = submitAsync;
+    }
+
+    [ObservableProperty]
+    private string _mechanicId = "";
+
+    [ObservableProperty]
+    private string _title = "";
 
     [ObservableProperty]
     private double _progress;
@@ -117,7 +156,12 @@ public sealed partial class MechanicCardViewModel : ObservableObject
     [ObservableProperty]
     private double _opacity = 1.0;
 
-    public IReadOnlyList<InputRowViewModel> Inputs { get; }
+    [ObservableProperty]
+    private bool _isPlaceholder = true;
+
+    public Visibility SlotVisibility => IsPlaceholder ? Visibility.Hidden : Visibility.Visible;
+
+    public ObservableCollection<InputRowViewModel> Inputs { get; } = [];
 
     public bool TryUpdate(MechanicCardState state)
     {
@@ -139,17 +183,69 @@ public sealed partial class MechanicCardViewModel : ObservableObject
         return true;
     }
 
-    private void Update(MechanicCardState state)
+    public void Update(MechanicCardState state)
     {
+        MechanicId = state.MechanicId;
+        Title = state.Title;
         Progress = state.Progress;
         IsResolved = state.IsResolved;
         IsActive = state.IsActive;
         Opacity = IsResolved ? 0.62 : 1.0;
+        IsPlaceholder = false;
 
-        for (var index = 0; index < state.Inputs.Count; index++)
+        if (!TryUpdateInputs(state.Inputs))
         {
-            Inputs[index].Update(state.Inputs[index]);
+            RebuildInputs(state.Inputs);
         }
+    }
+
+    public void Clear()
+    {
+        MechanicId = "";
+        Title = "";
+        Progress = 0;
+        IsResolved = false;
+        IsActive = false;
+        Opacity = 0;
+        IsPlaceholder = true;
+        Inputs.Clear();
+    }
+
+    private bool TryUpdateInputs(IReadOnlyList<InputRowState> inputs)
+    {
+        if (Inputs.Count != inputs.Count)
+        {
+            return false;
+        }
+
+        for (var index = 0; index < inputs.Count; index++)
+        {
+            if (!string.Equals(Inputs[index].InputId, inputs[index].InputId, StringComparison.OrdinalIgnoreCase))
+            {
+                return false;
+            }
+        }
+
+        for (var index = 0; index < inputs.Count; index++)
+        {
+            Inputs[index].Update(inputs[index]);
+        }
+
+        return true;
+    }
+
+    private void RebuildInputs(IReadOnlyList<InputRowState> inputs)
+    {
+        Inputs.Clear();
+        foreach (var input in inputs)
+        {
+            Inputs.Add(new InputRowViewModel(input, _submitAsync));
+        }
+    }
+
+    partial void OnIsPlaceholderChanged(bool value)
+    {
+        OnPropertyChanged(nameof(SlotVisibility));
     }
 }
 
