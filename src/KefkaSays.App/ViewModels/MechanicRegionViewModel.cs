@@ -1,4 +1,5 @@
 using System.Collections.ObjectModel;
+using System.IO;
 using System.Windows;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -166,6 +167,8 @@ public sealed partial class MechanicCardViewModel : ObservableObject
 
     public ObservableCollection<InputRowViewModel> Inputs { get; } = [];
 
+    public ObservableCollection<BuffIconViewModel> Buffs { get; } = [];
+
     public bool TryUpdate(MechanicCardState state)
     {
         if (!string.Equals(MechanicId, state.MechanicId, StringComparison.OrdinalIgnoreCase) ||
@@ -201,6 +204,11 @@ public sealed partial class MechanicCardViewModel : ObservableObject
         {
             RebuildInputs(state.Inputs);
         }
+
+        if (!TryUpdateBuffs(state.Buffs))
+        {
+            RebuildBuffs(state.Buffs);
+        }
     }
 
     public void Clear()
@@ -214,6 +222,7 @@ public sealed partial class MechanicCardViewModel : ObservableObject
         Opacity = 0;
         IsPlaceholder = true;
         Inputs.Clear();
+        Buffs.Clear();
     }
 
     private bool TryUpdateInputs(IReadOnlyList<InputRowState> inputs)
@@ -248,9 +257,62 @@ public sealed partial class MechanicCardViewModel : ObservableObject
         }
     }
 
+    private bool TryUpdateBuffs(IReadOnlyList<MechanicBuffIconState> buffs)
+    {
+        if (Buffs.Count != buffs.Count)
+        {
+            return false;
+        }
+
+        for (var index = 0; index < buffs.Count; index++)
+        {
+            if (!string.Equals(Buffs[index].BuffId, buffs[index].Id, StringComparison.OrdinalIgnoreCase))
+            {
+                return false;
+            }
+        }
+
+        for (var index = 0; index < buffs.Count; index++)
+        {
+            Buffs[index].Update(buffs[index]);
+        }
+
+        return true;
+    }
+
+    private void RebuildBuffs(IReadOnlyList<MechanicBuffIconState> buffs)
+    {
+        Buffs.Clear();
+        foreach (var buff in buffs)
+        {
+            Buffs.Add(new BuffIconViewModel(buff));
+        }
+    }
+
     partial void OnIsPlaceholderChanged(bool value)
     {
         OnPropertyChanged(nameof(SlotVisibility));
+    }
+}
+
+public sealed partial class BuffIconViewModel : ObservableObject
+{
+    public BuffIconViewModel(MechanicBuffIconState state)
+    {
+        BuffId = state.Id;
+        Update(state);
+    }
+
+    public string BuffId { get; }
+
+    [ObservableProperty]
+    private string _iconPath = "";
+
+    public void Update(MechanicBuffIconState state)
+    {
+        IconPath = Path.IsPathRooted(state.IconPath)
+            ? state.IconPath
+            : Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, state.IconPath));
     }
 }
 

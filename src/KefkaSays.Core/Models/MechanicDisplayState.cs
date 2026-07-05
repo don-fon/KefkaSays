@@ -9,7 +9,12 @@ public sealed record MechanicCardState(
     DisplayPhase Phase,
     bool IsResolved,
     bool IsActive,
+    IReadOnlyList<MechanicBuffIconState> Buffs,
     IReadOnlyList<InputRowState> Inputs);
+
+public sealed record MechanicBuffIconState(
+    string Id,
+    string IconPath);
 
 public sealed record InputRowState(
     string InputId,

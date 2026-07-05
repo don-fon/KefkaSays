@@ -33,7 +33,7 @@ public sealed class TimelineDisplayService
             .ToList();
     }
 
-    private static MechanicCardState? CreateVisibleCard(
+    private MechanicCardState? CreateVisibleCard(
         MechanicConfig mechanic,
         TimeSpan logicalTime,
         FightState state,
@@ -78,7 +78,16 @@ public sealed class TimelineDisplayService
             GetPhase(start, resolve, logicalTime, hasPendingEnabledInput),
             logicalTime >= resolve && !hasPendingEnabledInput,
             inputs.Any(input => input.IsActive),
+            GetBuffs(mechanic),
             inputs);
+    }
+
+    private IReadOnlyList<MechanicBuffIconState> GetBuffs(MechanicConfig mechanic)
+    {
+        return mechanic.Buffs
+            .Where(buffId => _config.BuffIcons.ContainsKey(buffId))
+            .Select(buffId => new MechanicBuffIconState(buffId, _config.BuffIcons[buffId]))
+            .ToList();
     }
 
     private static DisplayPhase GetPhase(

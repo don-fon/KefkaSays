@@ -141,6 +141,26 @@ public sealed class TimelineDisplayServiceTests
         Assert.Equal(InputSide.Right, input.SelectedSide);
     }
 
+    [Fact]
+    public async Task VisibleMechanicCardsExposeConfiguredBuffIcons()
+    {
+        var config = await LoadConfigAsync();
+        config.BuffIcons["acceleration-bomb"] = "Assets/Buffs/acceleration-bomb.png";
+        config.Mechanics.Single(mechanic => mechanic.Id == "chaos-grand-cross-1").Buffs.Add("acceleration-bomb");
+        var service = new TimelineDisplayService(config);
+        var state = new FightState();
+
+        var cards = service.GetVisibleMechanicCards(
+            "chaos",
+            TimeSpan.FromSeconds(18),
+            state,
+            activeInput: null);
+
+        var buff = Assert.Single(cards.Single(card => card.MechanicId == "chaos-grand-cross-1").Buffs);
+        Assert.Equal("acceleration-bomb", buff.Id);
+        Assert.Equal("Assets/Buffs/acceleration-bomb.png", buff.IconPath);
+    }
+
     private async Task<TimelineConfig> LoadConfigAsync()
     {
         return await _loader.LoadAsync(FindRepoFile("Config", "timeline.jsonc"));

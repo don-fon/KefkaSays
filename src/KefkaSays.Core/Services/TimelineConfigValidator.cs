@@ -26,6 +26,7 @@ public sealed class TimelineConfigValidator
         Require(config.Outputs.Count > 0, "outputs are required.", errors);
 
         ValidateClock(config, errors);
+        ValidateBuffIcons(config, errors);
         ValidateMechanics(config, errors);
         ValidateOutputs(config, errors);
 
@@ -77,6 +78,7 @@ public sealed class TimelineConfigValidator
             }
 
             ValidateMechanicTime(mechanic, errors);
+            ValidateMechanicBuffs(mechanic, config.BuffIcons, errors);
 
             foreach (var input in mechanic.Inputs)
             {
@@ -100,6 +102,39 @@ public sealed class TimelineConfigValidator
                 Require(!string.IsNullOrWhiteSpace(input.Right.Value), $"Input '{input.Id}' right value is required.", errors);
                 Require(!string.IsNullOrWhiteSpace(input.Left.Text), $"Input '{input.Id}' left text is required.", errors);
                 Require(!string.IsNullOrWhiteSpace(input.Right.Text), $"Input '{input.Id}' right text is required.", errors);
+            }
+        }
+    }
+
+    private static void ValidateBuffIcons(TimelineConfig config, List<string> errors)
+    {
+        foreach (var (buffId, iconPath) in config.BuffIcons)
+        {
+            Require(!string.IsNullOrWhiteSpace(buffId), "buffIcons contains an empty buff id.", errors);
+            Require(!string.IsNullOrWhiteSpace(iconPath), $"Buff icon '{buffId}' path is required.", errors);
+            if (!string.IsNullOrWhiteSpace(iconPath) && Path.IsPathRooted(iconPath))
+            {
+                errors.Add($"Buff icon '{buffId}' path must be relative.");
+            }
+        }
+    }
+
+    private static void ValidateMechanicBuffs(
+        MechanicConfig mechanic,
+        IReadOnlyDictionary<string, string> buffIcons,
+        List<string> errors)
+    {
+        foreach (var buffId in mechanic.Buffs)
+        {
+            if (string.IsNullOrWhiteSpace(buffId))
+            {
+                errors.Add($"Mechanic '{mechanic.Id}' has an empty buff icon reference.");
+                continue;
+            }
+
+            if (!buffIcons.ContainsKey(buffId))
+            {
+                errors.Add($"Mechanic '{mechanic.Id}' references unknown buff icon '{buffId}'.");
             }
         }
     }

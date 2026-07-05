@@ -15,6 +15,7 @@
 
   <ItemGroup>
     <None Include="..\..\Config\timeline.jsonc" Link="Config\timeline.jsonc" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\Assets\Buffs\**\*.*" Link="Assets\Buffs\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
   <ItemGroup>

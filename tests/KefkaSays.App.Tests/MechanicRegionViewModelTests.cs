@@ -136,6 +136,23 @@ public sealed class MechanicRegionViewModelTests
     }
 
     [Fact]
+    public async Task MechanicCardExposesConfiguredBuffIcons()
+    {
+        var (config, service, writer) = await CreateServicesAsync(TimeSpan.FromSeconds(18));
+        await using (writer)
+        {
+            config.BuffIcons["acceleration-bomb"] = "Assets/Buffs/acceleration-bomb.png";
+            config.Mechanics.Single(mechanic => mechanic.Id == "chaos-grand-cross-1").Buffs.Add("acceleration-bomb");
+
+            var chaos = new MechanicRegionViewModel(config, "chaos", service);
+
+            var buff = Assert.Single(chaos.Cards[0].Buffs);
+            Assert.Equal("acceleration-bomb", buff.BuffId);
+            Assert.EndsWith(Path.Combine("Assets", "Buffs", "acceleration-bomb.png"), buff.IconPath);
+        }
+    }
+
+    [Fact]
     public async Task SurvivingLowerCardKeepsItsSlotWhenUpperCardDisappears()
     {
         var (config, service, writer, manualClock) = await CreateServicesWithManualClockAsync(TimeSpan.FromSeconds(18));

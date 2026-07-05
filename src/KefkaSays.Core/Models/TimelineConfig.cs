@@ -14,6 +14,7 @@ public sealed record TimelineConfig
     public Dictionary<string, RegionConfig> Regions { get; init; } = [];
     public List<MechanicConfig> Mechanics { get; init; } = [];
     public List<OutputConfig> Outputs { get; init; } = [];
+    public Dictionary<string, string> BuffIcons { get; init; } = [];
     public TtsConfig Tts { get; init; } = new();
     public Dictionary<string, JsonElement> Images { get; init; } = [];
 
@@ -66,6 +67,7 @@ public sealed record MechanicConfig
     public string? Start { get; init; }
     public string? Resolve { get; init; }
     public string? At { get; init; }
+    public List<string> Buffs { get; init; } = [];
     public List<InputConfig> Inputs { get; init; } = [];
 }
 

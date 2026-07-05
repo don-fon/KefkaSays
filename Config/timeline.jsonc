@@ -440,6 +440,7 @@
       ]
     }
   ],
+  "buffIcons": {},
   "tts": {
     "enabled": false,
     "countdownSeconds": 3

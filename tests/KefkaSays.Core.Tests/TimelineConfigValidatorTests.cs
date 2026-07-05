@@ -46,6 +46,32 @@ public sealed class TimelineConfigValidatorTests
     }
 
     [Fact]
+    public async Task UnknownMechanicBuffIconReferenceFailsValidation()
+    {
+        var json = await File.ReadAllTextAsync(FindRepoFile("Config", "timeline.jsonc"));
+        json = ReplaceFirst(json, "\"id\": \"chaos-grand-cross-1\",", "\"id\": \"chaos-grand-cross-1\",\n      \"buffs\": [\"missing-buff\"],");
+        var config = _loader.LoadFromString(json);
+
+        var result = _validator.Validate(config);
+
+        Assert.False(result.IsValid);
+        Assert.Contains(result.Errors, error => error.Contains("unknown buff icon 'missing-buff'"));
+    }
+
+    [Fact]
+    public async Task AbsoluteBuffIconPathFailsValidation()
+    {
+        var json = await File.ReadAllTextAsync(FindRepoFile("Config", "timeline.jsonc"));
+        json = ReplaceFirst(json, "\"tts\":", "\"buffIcons\": { \"test-buff\": \"C:/tmp/test.png\" },\n  \"tts\":");
+        var config = _loader.LoadFromString(json);
+
+        var result = _validator.Validate(config);
+
+        Assert.False(result.IsValid);
+        Assert.Contains(result.Errors, error => error.Contains("path must be relative"));
+    }
+
+    [Fact]
     public async Task MissingMapEntryFailsValidation()
     {
         var json = await File.ReadAllTextAsync(FindRepoFile("Config", "timeline.jsonc"));
