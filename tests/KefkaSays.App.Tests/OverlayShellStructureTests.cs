@@ -68,6 +68,20 @@ public sealed class OverlayShellStructureTests
         Assert.Contains("Margin=\"0,0,0,3\"", regionXaml);
     }
 
+    [Fact]
+    public void OutputRegionRendersBuffIconsInlineWithText()
+    {
+        var repo = FindRepoDirectory();
+        var outputXaml = File.ReadAllText(Path.Combine(repo, "src", "KefkaSays.App", "Views", "OutputRegionControl.xaml"));
+
+        Assert.Contains("<Grid Margin=\"0,6,0,0\">", outputXaml);
+        Assert.Contains("<ColumnDefinition Width=\"Auto\" />", outputXaml);
+        Assert.Contains("<ColumnDefinition Width=\"*\" />", outputXaml);
+        Assert.Contains("ItemsSource=\"{Binding Buffs}\"", outputXaml);
+        Assert.Contains("Text=\"{Binding Text}\"", outputXaml);
+        Assert.Contains("Binding=\"{Binding Buffs.Count}\" Value=\"0\"", outputXaml);
+    }
+
     private static string FindRepoDirectory()
     {
         var directory = new DirectoryInfo(AppContext.BaseDirectory);
