@@ -440,7 +440,18 @@
       ]
     }
   ],
-  "buffIcons": {},
+  "buffIcons": {
+    "亚拉戈领域": "Assets/Buffs/亚拉戈领域.png",
+    "加速度炸弹": "Assets/Buffs/加速度炸弹.png",
+    "叉形闪电": "Assets/Buffs/叉形闪电.png",
+    "死者之伤": "Assets/Buffs/死者之伤.png",
+    "水属性压缩": "Assets/Buffs/水属性压缩.png",
+    "混沌之水": "Assets/Buffs/混沌之水.png",
+    "混沌之炎": "Assets/Buffs/混沌之炎.png",
+    "生者之伤": "Assets/Buffs/生者之伤.png",
+    "诅咒之嚎": "Assets/Buffs/诅咒之嚎.png",
+    "超越死亡": "Assets/Buffs/超越死亡.png"
+  },
   "tts": {
     "enabled": false,
     "countdownSeconds": 3
