@@ -44,9 +44,10 @@ public sealed class TimelineDisplayService
         var start = mechanic.Start is null ? TimelineTime.Parse(mechanic.At!) : TimelineTime.Parse(mechanic.Start);
         var resolve = mechanic.Resolve is null ? start : TimelineTime.Parse(mechanic.Resolve);
         var visibleStart = start - showBefore;
-        var visibleEnd = resolve + keepAfter;
+        var hasPendingEnabledInput = HasPendingEnabledInput(mechanic, state, logicalTime);
+        var visibleEnd = GetVisibleEnd(mechanic, state, resolve, keepAfter);
 
-        if (logicalTime < visibleStart || logicalTime > visibleEnd)
+        if (logicalTime < visibleStart || (logicalTime > visibleEnd && !hasPendingEnabledInput))
         {
             return null;
         }
@@ -74,22 +75,51 @@ public sealed class TimelineDisplayService
             mechanic.Title,
             start,
             progress,
-            GetPhase(start, resolve, logicalTime),
-            logicalTime >= resolve,
+            GetPhase(start, resolve, logicalTime, hasPendingEnabledInput),
+            logicalTime >= resolve && !hasPendingEnabledInput,
             inputs.Any(input => input.IsActive),
             inputs);
     }
 
-    private static DisplayPhase GetPhase(TimeSpan start, TimeSpan resolve, TimeSpan logicalTime)
+    private static DisplayPhase GetPhase(
+        TimeSpan start,
+        TimeSpan resolve,
+        TimeSpan logicalTime,
+        bool hasPendingEnabledInput)
     {
         if (logicalTime < start)
         {
             return DisplayPhase.Upcoming;
         }
 
-        return logicalTime < resolve
+        return logicalTime < resolve || hasPendingEnabledInput
             ? DisplayPhase.Current
             : DisplayPhase.Past;
+    }
+
+    private static bool HasPendingEnabledInput(MechanicConfig mechanic, FightState state, TimeSpan logicalTime)
+    {
+        return mechanic.Inputs.Any(input =>
+            !state.HasInput(input.Id) &&
+            TimelineTime.Parse(input.EnableAt) <= logicalTime);
+    }
+
+    private static TimeSpan GetVisibleEnd(
+        MechanicConfig mechanic,
+        FightState state,
+        TimeSpan resolve,
+        TimeSpan keepAfter)
+    {
+        var lastCompletion = mechanic.Inputs
+            .Select(input => state.Inputs.TryGetValue(input.Id, out var accepted)
+                ? accepted.LogicalTime
+                : (TimeSpan?)null)
+            .Where(completion => completion is not null && completion.Value > resolve)
+            .Select(completion => completion!.Value)
+            .DefaultIfEmpty(resolve)
+            .Max();
+
+        return lastCompletion + keepAfter;
     }
 
     private static double CalculateProgress(TimeSpan start, TimeSpan resolve, TimeSpan logicalTime)

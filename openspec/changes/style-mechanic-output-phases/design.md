@@ -20,7 +20,12 @@ Mechanic card state currently exposes progress and resolved flags, while output 
 - Mechanic card phase:
   - `Upcoming`: logical time before mechanic start.
   - `Current`: logical time from start until resolve.
-  - `Past`: logical time at or after resolve.
+  - `Current`: logical time at or after resolve while the mechanic still has an enabled incomplete input.
+  - `Past`: logical time at or after resolve once all enabled mechanic inputs have been completed.
+- Mechanic card retention:
+  - Keep the normal resolve-based retention for mechanics with no pending input.
+  - If an enabled mechanic input is still incomplete after resolve, keep the card visible until that input is completed.
+  - If the last mechanic input is completed after resolve, retain the card until `last completion time + mechanicKeepAfterSeconds`.
 - Output item phase:
   - `Upcoming`: logical time before output target.
   - `Current`: logical time from target until one second after target.

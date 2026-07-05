@@ -12,8 +12,16 @@ Mechanic cards SHALL expose whether they are upcoming, current, or past based on
 - **THEN** the mechanic card phase is `Current`
 
 #### Scenario: Past mechanic card
-- **WHEN** logical time is at or after mechanic resolve
+- **WHEN** logical time is at or after mechanic resolve and the mechanic has no enabled incomplete inputs
 - **THEN** the mechanic card phase is `Past`
+
+#### Scenario: Resolved mechanic with pending enabled input remains current
+- **WHEN** logical time is at or after mechanic resolve and the mechanic has an enabled incomplete input
+- **THEN** the mechanic card phase is `Current`
+
+#### Scenario: Late completed input controls post-resolve retention
+- **WHEN** a mechanic input is completed after the mechanic resolve time
+- **THEN** the mechanic card remains visible until the configured keep-after duration has elapsed after that input completion
 
 ### Requirement: Mechanic card phases have distinct styles
 The overlay SHALL render upcoming, current, and past mechanic cards with distinct visual styles.

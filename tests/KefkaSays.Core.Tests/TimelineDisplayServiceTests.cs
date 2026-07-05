@@ -63,6 +63,9 @@ public sealed class TimelineDisplayServiceTests
         Assert.Equal(DisplayPhase.Current, mixedCards.Single(card => card.MechanicId == "chaos-grand-cross-1").Phase);
         Assert.Equal(DisplayPhase.Upcoming, mixedCards.Single(card => card.MechanicId == "chaos-grand-cross-2").Phase);
 
+        state.Accept(new AcceptedInput("chaos1-truth", "true", InputSide.Left, InputSource.Mouse, TimeSpan.FromSeconds(15)));
+        state.Accept(new AcceptedInput("chaos1-duration", "short", InputSide.Left, InputSource.Mouse, TimeSpan.FromSeconds(19)));
+
         var pastCards = service.GetVisibleMechanicCards(
             "chaos",
             TimeSpan.FromSeconds(20),
@@ -70,6 +73,53 @@ public sealed class TimelineDisplayServiceTests
             activeInput: null);
 
         Assert.Equal(DisplayPhase.Past, pastCards.Single(card => card.MechanicId == "chaos-grand-cross-1").Phase);
+    }
+
+    [Fact]
+    public async Task ResolvedMechanicWithPendingEnabledInputRemainsCurrent()
+    {
+        var config = await LoadConfigAsync();
+        var service = new TimelineDisplayService(config);
+        var state = new FightState();
+        state.Accept(new AcceptedInput("chaos1-truth", "true", InputSide.Left, InputSource.Mouse, TimeSpan.FromSeconds(15)));
+
+        var cards = service.GetVisibleMechanicCards(
+            "chaos",
+            TimeSpan.FromSeconds(20),
+            state,
+            activeInput: config.Inputs.First(input => input.Id == "chaos1-duration"));
+
+        var card = cards.Single(card => card.MechanicId == "chaos-grand-cross-1");
+        Assert.Equal(DisplayPhase.Current, card.Phase);
+        Assert.False(card.IsResolved);
+        Assert.True(card.IsActive);
+    }
+
+    [Fact]
+    public async Task LatePostResolveInputCompletionExtendsMechanicRetention()
+    {
+        var config = await LoadConfigAsync();
+        config = config with { Display = config.Display with { MaxCardsPerRegion = 3 } };
+        var service = new TimelineDisplayService(config);
+        var state = new FightState();
+        state.Accept(new AcceptedInput("chaos1-truth", "true", InputSide.Left, InputSource.Mouse, TimeSpan.FromSeconds(15)));
+        state.Accept(new AcceptedInput("chaos1-duration", "short", InputSide.Left, InputSource.Mouse, TimeSpan.FromSeconds(28)));
+
+        var retainedCards = service.GetVisibleMechanicCards(
+            "chaos",
+            TimeSpan.FromSeconds(35),
+            state,
+            activeInput: null);
+
+        Assert.Equal(DisplayPhase.Past, retainedCards.Single(card => card.MechanicId == "chaos-grand-cross-1").Phase);
+
+        var expiredCards = service.GetVisibleMechanicCards(
+            "chaos",
+            TimeSpan.FromSeconds(37),
+            state,
+            activeInput: null);
+
+        Assert.DoesNotContain(expiredCards, card => card.MechanicId == "chaos-grand-cross-1");
     }
 
     [Fact]

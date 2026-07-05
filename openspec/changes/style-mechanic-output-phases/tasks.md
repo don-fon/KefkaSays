@@ -23,3 +23,9 @@
 
 - [x] 5.1 Validate the OpenSpec change with `openspec validate style-mechanic-output-phases --strict --no-interactive`.
 - [x] 5.2 Run the automated test suite.
+
+## 6. Pending Post-Resolve Inputs
+
+- [x] 6.1 Keep resolved mechanic cards current while an enabled mechanic input remains incomplete.
+- [x] 6.2 Extend mechanic card retention from late post-resolve input completion.
+- [x] 6.3 Add focused tests and rerun validation.

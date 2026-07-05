@@ -151,7 +151,18 @@ public sealed class MechanicRegionViewModelTests
             manualClock.Advance(TimeSpan.FromSeconds(10));
             chaos.Refresh();
 
-            Assert.True(chaos.Cards[0].IsPlaceholder);
+            Assert.Equal("chaos-grand-cross-1", chaos.Cards[0].MechanicId);
+            Assert.Equal("Current", chaos.Cards[0].PhaseStyle);
+            Assert.False(chaos.Cards[0].IsResolved);
+            Assert.Equal("chaos-grand-cross-2", chaos.Cards[1].MechanicId);
+
+            service.State.Accept(new AcceptedInput("chaos1-truth", "true", InputSide.Left, InputSource.Mouse, TimeSpan.FromSeconds(28)));
+            service.State.Accept(new AcceptedInput("chaos1-duration", "short", InputSide.Left, InputSource.Mouse, TimeSpan.FromSeconds(28)));
+
+            manualClock.Advance(TimeSpan.FromSeconds(9));
+            chaos.Refresh();
+
+            Assert.NotEqual("chaos-grand-cross-2", chaos.Cards[0].MechanicId);
             Assert.Equal("chaos-grand-cross-2", chaos.Cards[1].MechanicId);
             Assert.False(chaos.Cards[1].IsPlaceholder);
         }
