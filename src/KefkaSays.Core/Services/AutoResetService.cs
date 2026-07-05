@@ -7,6 +7,8 @@ public sealed class AutoResetService
     private static readonly TimeSpan EarlyInputIdleThreshold = TimeSpan.FromSeconds(30);
     private readonly TimelineConfig _config;
     private readonly TimeSpan _timelineResetAt;
+    private int _trackedInputCount;
+    private TimeSpan _trackedInputCountChangedAt;
 
     public AutoResetService(TimelineConfig config)
     {
@@ -14,10 +16,15 @@ public sealed class AutoResetService
         _timelineResetAt = CalculateTimelineResetAt(config);
     }
 
-    public AutoResetDecision Evaluate(TimeSpan logicalTime, ClockState clockState, FightState state)
+    public AutoResetDecision Evaluate(
+        TimeSpan logicalTime,
+        TimeSpan monotonicTime,
+        ClockState clockState,
+        FightState state)
     {
         if (clockState != ClockState.Running || !state.HasStarted)
         {
+            ResetEarlyInputTracker(monotonicTime);
             return AutoResetDecision.NoReset;
         }
 
@@ -27,16 +34,37 @@ public sealed class AutoResetService
         }
 
         var inputCount = state.Inputs.Count;
+        TrackInputCount(inputCount, monotonicTime);
         if (inputCount is 1 or 2)
         {
-            var latestInput = state.Inputs.Values.Max(input => input.LogicalTime);
-            if (logicalTime - latestInput > EarlyInputIdleThreshold)
+            if (monotonicTime - _trackedInputCountChangedAt > EarlyInputIdleThreshold)
             {
                 return new AutoResetDecision(true, AutoResetReason.EarlyInputIdle);
             }
         }
+        else if (inputCount == 0)
+        {
+            ResetEarlyInputTracker(monotonicTime);
+        }
 
         return AutoResetDecision.NoReset;
+    }
+
+    private void TrackInputCount(int inputCount, TimeSpan monotonicTime)
+    {
+        if (_trackedInputCount == inputCount)
+        {
+            return;
+        }
+
+        _trackedInputCount = inputCount;
+        _trackedInputCountChangedAt = monotonicTime;
+    }
+
+    private void ResetEarlyInputTracker(TimeSpan monotonicTime)
+    {
+        _trackedInputCount = 0;
+        _trackedInputCountChangedAt = monotonicTime;
     }
 
     private static TimeSpan CalculateTimelineResetAt(TimelineConfig config)

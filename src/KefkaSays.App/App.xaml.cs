@@ -26,8 +26,9 @@ public partial class App : Application
         var config = await loader.LoadAsync(configPath);
         new TimelineConfigValidator().ValidateOrThrow(config);
 
+        var monotonicClock = new SystemMonotonicClock();
         var clock = new FightClock(
-            new SystemMonotonicClock(),
+            monotonicClock,
             TimelineTime.Parse(config.Clock.InitialTime),
             config.Sync.CorrectionSpeedPerSecond);
         var coordinator = new InputCoordinator(config, clock, new TimelineSynchronizer(config));
@@ -70,7 +71,11 @@ public partial class App : Application
         {
             coordinator.DelayClockForMissingCurrentInput();
 
-            var reset = autoReset.Evaluate(clock.LogicalTime, clock.State, _inputSubmissionService.State);
+            var reset = autoReset.Evaluate(
+                clock.LogicalTime,
+                monotonicClock.Elapsed,
+                clock.State,
+                _inputSubmissionService.State);
             if (reset.ShouldReset)
             {
                 await _inputSubmissionService.ResetAsync(reset.Reason);

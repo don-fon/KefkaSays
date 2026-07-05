@@ -12,7 +12,11 @@ public sealed class AutoResetServiceTests
         var service = new AutoResetService(config);
         var state = StartedStateWithInputs(("chaos1-truth", TimeSpan.FromSeconds(15)), ("chaos1-duration", TimeSpan.FromSeconds(19)), ("chaos2-truth", TimeSpan.FromSeconds(25)));
 
-        var decision = service.Evaluate(TimeSpan.FromSeconds(118), ClockState.Running, state);
+        var decision = service.Evaluate(
+            TimeSpan.FromSeconds(118),
+            TimeSpan.FromSeconds(118),
+            ClockState.Running,
+            state);
 
         Assert.True(decision.ShouldReset);
         Assert.Equal(AutoResetReason.TimelineComplete, decision.Reason);
@@ -31,10 +35,43 @@ public sealed class AutoResetServiceTests
             state.Accept(new AcceptedInput($"input-{index}", "value", InputSide.Left, InputSource.Keyboard, TimeSpan.FromSeconds(15 + index)));
         }
 
-        var decision = service.Evaluate(TimeSpan.FromSeconds(47), ClockState.Running, state);
+        Assert.False(service.Evaluate(
+            TimeSpan.FromSeconds(17),
+            TimeSpan.FromSeconds(100),
+            ClockState.Running,
+            state).ShouldReset);
+
+        var decision = service.Evaluate(
+            TimeSpan.FromSeconds(17),
+            TimeSpan.FromSeconds(131),
+            ClockState.Running,
+            state);
 
         Assert.True(decision.ShouldReset);
         Assert.Equal(AutoResetReason.EarlyInputIdle, decision.Reason);
+    }
+
+    [Fact]
+    public void EarlyInputIdleUsesMonotonicTimeWhenLogicalTimeIsHeld()
+    {
+        var config = TestTimelineConfigFactory.CreateOutputConfig();
+        var service = new AutoResetService(config);
+        var state = StartedStateWithInputs(("first", TimeSpan.FromSeconds(15)));
+
+        var before = service.Evaluate(
+            TimeSpan.FromSeconds(24),
+            TimeSpan.FromSeconds(200),
+            ClockState.Running,
+            state);
+        var after = service.Evaluate(
+            TimeSpan.FromSeconds(24),
+            TimeSpan.FromSeconds(231),
+            ClockState.Running,
+            state);
+
+        Assert.False(before.ShouldReset);
+        Assert.True(after.ShouldReset);
+        Assert.Equal(AutoResetReason.EarlyInputIdle, after.Reason);
     }
 
     [Fact]
@@ -47,7 +84,11 @@ public sealed class AutoResetServiceTests
             ("second", TimeSpan.FromSeconds(16)),
             ("third", TimeSpan.FromSeconds(17)));
 
-        var decision = service.Evaluate(TimeSpan.FromSeconds(60), ClockState.Running, state);
+        var decision = service.Evaluate(
+            TimeSpan.FromSeconds(60),
+            TimeSpan.FromSeconds(60),
+            ClockState.Running,
+            state);
 
         Assert.False(decision.ShouldReset);
     }
@@ -59,7 +100,11 @@ public sealed class AutoResetServiceTests
         var service = new AutoResetService(config);
         var state = StartedStateWithInputs(("first", TimeSpan.FromSeconds(15)));
 
-        var decision = service.Evaluate(TimeSpan.FromSeconds(60), ClockState.Armed, state);
+        var decision = service.Evaluate(
+            TimeSpan.FromSeconds(60),
+            TimeSpan.FromSeconds(60),
+            ClockState.Armed,
+            state);
 
         Assert.False(decision.ShouldReset);
     }
