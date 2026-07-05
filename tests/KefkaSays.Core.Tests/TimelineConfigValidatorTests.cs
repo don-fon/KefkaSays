@@ -131,7 +131,7 @@ public sealed class TimelineConfigValidatorTests
         Assert.Contains("output-0147", outputIds);
         Assert.Contains("output-0152", outputIds);
         Assert.Contains("output-0153", outputIds);
-        Assert.Contains("output-0158", outputIds);
+        Assert.DoesNotContain("output-0158", outputIds);
     }
 
     private static IEnumerable<string> CollectUserFacingText(TimelineConfig config)

@@ -70,7 +70,8 @@
           "left": { "value": "short", "text": "短" },
           "right": { "value": "long", "text": "长" }
         }
-      ]
+      ],
+      "buffs": ["诅咒之嚎","加速度炸弹","水属性压缩","叉形闪电"]
     },
     {
       "id": "exdeath-first",
@@ -95,7 +96,8 @@
           "left": { "value": "fire", "text": "火" },
           "right": { "value": "water", "text": "水" }
         }
-      ]
+      ],
+      "buffs": ["混沌之水","混沌之炎"]
     },
     {
       "id": "kefka-strange-magic-2",
@@ -120,7 +122,8 @@
           "left": { "value": "true", "text": "真" },
           "right": { "value": "false", "text": "假" }
         }
-      ]
+      ],
+      "buffs": ["诅咒之嚎","加速度炸弹","水属性压缩","叉形闪电"]
     },
     {
       "id": "exdeath-second",
@@ -137,7 +140,8 @@
           "left": { "value": "true", "text": "真" },
           "right": { "value": "false", "text": "假" }
         }
-      ]
+      ],
+      "buffs": ["混沌之水","混沌之炎"]
     },
     {
       "id": "kefka-strange-magic-3",
@@ -153,7 +157,8 @@
       "title": "大十字3",
       "start": "00:39.000",
       "resolve": "00:48.000",
-      "inputs": []
+      "inputs": [],
+      "buffs": ["亚拉戈领域","超越死亡","死者之伤","生者之伤"]
     },
     {
       "id": "exdeath-flood-of-nothing",
@@ -161,7 +166,8 @@
       "title": "无之泛滥（鸳鸯锅）",
       "start": "00:55.000",
       "resolve": "01:01.000",
-      "inputs": []
+      "inputs": [],
+      "buffs": ["死者之伤","生者之伤"]
     },
     {
       "id": "kefka-magic-storage",
@@ -231,7 +237,8 @@
           "type": "literal",
           "text": "亚拉戈领域 / 超越死亡"
         }
-      ]
+      ],
+      "buffs": ["亚拉戈领域","超越死亡"]
     },
     {
       "id": "output-0109",
@@ -260,7 +267,8 @@
             "false": "眼动"
           }
         }
-      ]
+      ],
+      "buffs": ["加速度炸弹","水属性压缩","叉形闪电"]
     },
     {
       "id": "output-0118",
@@ -278,7 +286,8 @@
             "false": "人后"
           }
         }
-      ]
+      ],
+      "buffs": ["诅咒之嚎"]
     },
     {
       "id": "output-0124",
@@ -287,6 +296,17 @@
         {
           "type": "literal",
           "text": "混沌之火放置"
+        }
+      ],
+      "buffs": ["混沌之炎"]
+    },
+    {
+      "id": "output-0129",
+      "at": "01:29.000",
+      "rules": [
+        {
+          "type": "literal",
+          "text": "混沌之火判定"
         },
         {
           "type": "conditionalMap",
@@ -299,17 +319,8 @@
             "false": "月环"
           }
         }
-      ]
-    },
-    {
-      "id": "output-0129",
-      "at": "01:29.000",
-      "rules": [
-        {
-          "type": "literal",
-          "text": "混沌之火判定"
-        }
-      ]
+      ],
+      "buffs": ["混沌之炎"]
     },
     {
       "id": "output-0134",
@@ -338,7 +349,8 @@
             "false": "眼动"
           }
         }
-      ]
+      ],
+      "buffs": ["加速度炸弹","水属性压缩","叉形闪电"]
     },
     {
       "id": "output-0142",
@@ -356,7 +368,8 @@
             "false": "人后"
           }
         }
-      ]
+      ],
+      "buffs": ["诅咒之嚎"]
     },
     {
       "id": "output-0147",
@@ -366,7 +379,8 @@
           "type": "literal",
           "text": "混沌之水放置"
         }
-      ]
+      ],
+      "buffs": ["混沌之水"]
     },
     {
       "id": "output-0148",
@@ -378,23 +392,33 @@
         },
         {
           "type": "literal",
-          "text": "劈啪啪暴雷 / 扩大大冰封预兆"
+          "text": "劈啪啪暴雷 & 扩大大冰封预兆"
         },
         {
           "type": "map",
           "input": "kefka-thunder",
           "map": {
-            "true": "暴雷：真",
-            "false": "暴雷：假"
+            "true": "真雷",
+            "false": "假雷"
           }
         },
         {
           "type": "map",
           "input": "kefka-ice",
           "map": {
-            "true": "大冰封：真",
-            "false": "大冰封：假"
+            "true": "真冰",
+            "false": "假冰"
           }
+        }
+      ]
+    },
+    {
+      "id": "output-0152",
+      "at": "01:52.000",
+      "rules": [
+        {
+          "type": "literal",
+          "text": "混沌之水判定"
         },
         {
           "type": "conditionalMap",
@@ -407,17 +431,8 @@
             "false": "钢铁"
           }
         }
-      ]
-    },
-    {
-      "id": "output-0152",
-      "at": "01:52.000",
-      "rules": [
-        {
-          "type": "literal",
-          "text": "混沌之水判定"
-        }
-      ]
+      ],
+      "buffs": ["混沌之水"]
     },
     {
       "id": "output-0153",
@@ -425,17 +440,7 @@
       "rules": [
         {
           "type": "literal",
-          "text": "劈啪啪暴雷 / 扩大大冰封判定"
-        }
-      ]
-    },
-    {
-      "id": "output-0158",
-      "at": "01:58.000",
-      "rules": [
-        {
-          "type": "literal",
-          "text": "制裁之光 / 扑腾腾究极"
+          "text": "劈啪啪暴雷 & 扩大大冰封判定"
         }
       ]
     }
