@@ -54,18 +54,27 @@ public partial class App : Application
         var exdeath = new MechanicRegionViewModel(config, "exdeath", _inputSubmissionService);
         var chaos = new MechanicRegionViewModel(config, "chaos", _inputSubmissionService);
         var kefka = new MechanicRegionViewModel(config, "kefka", _inputSubmissionService);
+        var outputTracker = new OutputLifecycleTracker(config, new OutputRuleEvaluator(config));
         var output = new OutputRegionViewModel(
-            new OutputLifecycleTracker(config, new OutputRuleEvaluator(config)),
+            outputTracker,
             _inputSubmissionService.State,
             clock);
+        var autoReset = new AutoResetService(config);
 
         var shell = new OverlayShellWindow(exdeath, chaos, kefka, output);
         MainWindow = shell;
         shell.Show();
 
         _refreshTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(config.Clock.RefreshIntervalMs) };
-        _refreshTimer.Tick += (_, _) =>
+        _refreshTimer.Tick += async (_, _) =>
         {
+            var reset = autoReset.Evaluate(clock.LogicalTime, clock.State, _inputSubmissionService.State);
+            if (reset.ShouldReset)
+            {
+                await _inputSubmissionService.ResetAsync(reset.Reason);
+                outputTracker.Reset();
+            }
+
             exdeath.Refresh();
             chaos.Refresh();
             kefka.Refresh();

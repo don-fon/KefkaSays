@@ -57,4 +57,16 @@ public sealed class InputSubmissionService
         SubmissionCompleted?.Invoke(this, EventArgs.Empty);
         return result;
     }
+
+    public async Task ResetAsync(AutoResetReason reason)
+    {
+        await _logWriter.WriteAsync(
+            "AutoReset",
+            _clock.LogicalTime,
+            _clock.State,
+            new { reason });
+
+        _coordinator.Reset();
+        SubmissionCompleted?.Invoke(this, EventArgs.Empty);
+    }
 }
