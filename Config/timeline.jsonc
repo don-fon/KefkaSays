@@ -263,8 +263,8 @@
           "type": "map",
           "input": "chaos1-truth",
           "map": {
-            "true": "人前",
-            "false": "人后"
+            "true": "人后",
+            "false": "人前"
           }
         }
       ],
@@ -332,8 +332,8 @@
           "type": "map",
           "input": "chaos2-truth",
           "map": {
-            "true": "人前",
-            "false": "人后"
+            "true": "人后",
+            "false": "人前"
           }
         }
       ],
@@ -358,16 +358,6 @@
         }
       ],
       "buffs": ["混沌之水"]
-    },
-    {
-      "id": "output-0148",
-      "at": "01:48.000",
-      "rules": [
-        {
-          "type": "literal",
-          "text": "魔法放出"
-        }
-      ]
     },
     {
       "id": "output-0148-thunder-ice",
@@ -409,6 +399,5 @@
   "tts": {
     "enabled": false,
     "countdownSeconds": 3
-  },
-  "images": {}
+  }
 }
