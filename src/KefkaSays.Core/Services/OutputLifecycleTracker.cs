@@ -39,6 +39,7 @@ public sealed class OutputLifecycleTracker
                 CalculateProgress(logicalTime, showAt, target),
                 GetPhase(logicalTime, target),
                 triggeredNow,
+                GetBuffs(output),
                 _evaluator.Evaluate(output, state).Lines));
         }
 
@@ -46,6 +47,14 @@ public sealed class OutputLifecycleTracker
     }
 
     public void Reset() => _triggered.Clear();
+
+    private IReadOnlyList<OutputBuffIconState> GetBuffs(OutputConfig output)
+    {
+        return output.Buffs
+            .Where(buffId => _config.BuffIcons.ContainsKey(buffId))
+            .Select(buffId => new OutputBuffIconState(buffId, _config.BuffIcons[buffId]))
+            .ToList();
+    }
 
     private static DisplayPhase GetPhase(TimeSpan logicalTime, TimeSpan target)
     {

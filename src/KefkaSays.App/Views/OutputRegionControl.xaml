@@ -10,6 +10,31 @@
                             Tag="{Binding PhaseStyle}">
                         <StackPanel>
                             <ProgressBar Height="6" Maximum="1" Value="{Binding Progress}" />
+                            <ItemsControl ItemsSource="{Binding Buffs}"
+                                          HorizontalAlignment="Center"
+                                          Margin="0,8,0,0">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <StackPanel Orientation="Horizontal" />
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border Width="22"
+                                                Height="22"
+                                                Margin="2,0"
+                                                BorderBrush="#668DA5C4"
+                                                BorderThickness="1"
+                                                CornerRadius="2">
+                                            <Image Source="{Binding IconPath}"
+                                                   Width="20"
+                                                   Height="20"
+                                                   Stretch="Uniform"
+                                                   SnapsToDevicePixels="True" />
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
                             <TextBlock Text="{Binding Text}"
                                        Style="{StaticResource OutputTextStyle}"
                                        FontSize="20"

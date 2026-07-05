@@ -23,3 +23,10 @@
 
 - [x] 5.1 Validate the OpenSpec change with `openspec validate add-mechanic-buff-icons --strict --no-interactive`.
 - [x] 5.2 Run the automated test suite.
+
+## 6. Output Buff Icons
+
+- [x] 6.1 Add output `buffs` config support and validation.
+- [x] 6.2 Expose output buff icon state from output lifecycle tracking.
+- [x] 6.3 Render output buff icons in the output region.
+- [x] 6.4 Add focused tests and rerun validation.

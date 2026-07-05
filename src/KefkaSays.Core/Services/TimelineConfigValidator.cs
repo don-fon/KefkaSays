@@ -189,6 +189,28 @@ public sealed class TimelineConfigValidator
             {
                 ValidateRule(output.Id, rule, inputs, errors);
             }
+
+            ValidateOutputBuffs(output, config.BuffIcons, errors);
+        }
+    }
+
+    private static void ValidateOutputBuffs(
+        OutputConfig output,
+        IReadOnlyDictionary<string, string> buffIcons,
+        List<string> errors)
+    {
+        foreach (var buffId in output.Buffs)
+        {
+            if (string.IsNullOrWhiteSpace(buffId))
+            {
+                errors.Add($"Output '{output.Id}' has an empty buff icon reference.");
+                continue;
+            }
+
+            if (!buffIcons.ContainsKey(buffId))
+            {
+                errors.Add($"Output '{output.Id}' references unknown buff icon '{buffId}'.");
+            }
         }
     }
 

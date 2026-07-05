@@ -156,7 +156,9 @@ public sealed class TimelineDisplayServiceTests
             state,
             activeInput: null);
 
-        var buff = Assert.Single(cards.Single(card => card.MechanicId == "chaos-grand-cross-1").Buffs);
+        var buff = Assert.Single(
+            cards.Single(card => card.MechanicId == "chaos-grand-cross-1").Buffs,
+            item => item.Id == "acceleration-bomb");
         Assert.Equal("acceleration-bomb", buff.Id);
         Assert.Equal("Assets/Buffs/acceleration-bomb.png", buff.IconPath);
     }

@@ -48,8 +48,22 @@ public sealed class TimelineConfigValidatorTests
     [Fact]
     public async Task UnknownMechanicBuffIconReferenceFailsValidation()
     {
+        var config = await _loader.LoadAsync(FindRepoFile("Config", "timeline.jsonc"));
+        var mechanic = config.Mechanics.Single(item => item.Id == "chaos-grand-cross-1");
+        mechanic.Buffs.Clear();
+        mechanic.Buffs.Add("missing-buff");
+
+        var result = _validator.Validate(config);
+
+        Assert.False(result.IsValid);
+        Assert.Contains(result.Errors, error => error.Contains("unknown buff icon 'missing-buff'"));
+    }
+
+    [Fact]
+    public async Task UnknownOutputBuffIconReferenceFailsValidation()
+    {
         var json = await File.ReadAllTextAsync(FindRepoFile("Config", "timeline.jsonc"));
-        json = ReplaceFirst(json, "\"id\": \"chaos-grand-cross-1\",", "\"id\": \"chaos-grand-cross-1\",\n      \"buffs\": [\"missing-buff\"],");
+        json = ReplaceFirst(json, "\"id\": \"output-0104\",", "\"id\": \"output-0104\",\n      \"buffs\": [\"missing-buff\"],");
         var config = _loader.LoadFromString(json);
 
         var result = _validator.Validate(config);

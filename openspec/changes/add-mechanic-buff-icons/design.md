@@ -18,9 +18,11 @@ Mechanic cards currently render a title, progress, and input rows. The timeline 
 ## Decisions
 
 - Use `TimelineConfig.BuffIcons` as `Dictionary<string, string>`.
-- Use `MechanicConfig.Buffs` as `List<string>`.
+- Use `MechanicConfig.Buffs` and `OutputConfig.Buffs` as `List<string>`.
 - Add `MechanicBuffIconState(Id, IconPath)`.
+- Add `OutputBuffIconState(Id, IconPath)`.
 - `TimelineDisplayService` resolves each configured buff id to its configured icon path.
+- `OutputLifecycleTracker` resolves each configured output buff id to its configured icon path.
 - Validation rejects unknown buff ids, empty paths, and rooted/absolute paths.
 - WPF binds `Image.Source` to the path exposed by the view model.
 

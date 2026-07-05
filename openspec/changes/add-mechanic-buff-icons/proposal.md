@@ -6,14 +6,16 @@ Some mechanics need to show related buff icons directly on their mechanic cards.
 
 - Add top-level `buffIcons` mapping from buff id to relative icon path.
 - Add per-mechanic `buffs` id list.
+- Add per-output `buffs` id list.
 - Validate that mechanic buff ids reference known icon ids and that icon paths are relative.
-- Expose mechanic buff icon state through core display state and App view models.
-- Render buff icons next to the mechanic title.
+- Expose mechanic and output buff icon state through core display state and App view models.
+- Render buff icons next to the mechanic title and inside output entries.
 
 ## Capabilities
 
 ### New Capabilities
 - `mechanic-buff-icons`: Mechanic cards can display configured buff icons.
+- `output-buff-icons`: Output entries can display configured buff icons.
 
 ## Impact
 

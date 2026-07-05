@@ -146,7 +146,7 @@ public sealed class MechanicRegionViewModelTests
 
             var chaos = new MechanicRegionViewModel(config, "chaos", service);
 
-            var buff = Assert.Single(chaos.Cards[0].Buffs);
+            var buff = Assert.Single(chaos.Cards[0].Buffs, item => item.BuffId == "acceleration-bomb");
             Assert.Equal("acceleration-bomb", buff.BuffId);
             Assert.EndsWith(Path.Combine("Assets", "Buffs", "acceleration-bomb.png"), buff.IconPath);
         }

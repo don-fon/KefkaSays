@@ -50,6 +50,26 @@ public sealed class OutputRegionViewModelTests
         Assert.Equal("Upcoming", viewModel.VisibleOutputs.Single(output => output.OutputId == "output-0152").PhaseStyle);
     }
 
+    [Fact]
+    public async Task RefreshExposesConfiguredOutputBuffIcons()
+    {
+        var config = await new TimelineConfigLoader().LoadAsync(FindRepoFile("Config", "timeline.jsonc"));
+        config.BuffIcons["加速度炸弹"] = "Assets/Buffs/加速度炸弹.png";
+        config.Outputs.Single(output => output.Id == "output-0109").Buffs.Add("加速度炸弹");
+        var state = new FightState();
+        state.Accept(new AcceptedInput("chaos1-truth", "true", InputSide.Left, InputSource.Mouse, TimeSpan.Zero));
+        state.Accept(new AcceptedInput("chaos1-duration", "short", InputSide.Left, InputSource.Mouse, TimeSpan.Zero));
+        var clock = CreateRunningClockAt(config, "01:05.000");
+        var viewModel = new OutputRegionViewModel(
+            new OutputLifecycleTracker(config, new OutputRuleEvaluator(config)),
+            state,
+            clock);
+
+        var buff = Assert.Single(viewModel.VisibleOutputs.Single(output => output.OutputId == "output-0109").Buffs);
+        Assert.Equal("加速度炸弹", buff.BuffId);
+        Assert.EndsWith(Path.Combine("Assets", "Buffs", "加速度炸弹.png"), buff.IconPath);
+    }
+
     private static FightClock CreateRunningClockAt(TimelineConfig config, string logicalTime)
     {
         var manualClock = new ManualMonotonicClock();

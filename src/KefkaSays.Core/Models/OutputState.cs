@@ -8,4 +8,9 @@ public sealed record OutputDisplayState(
     double Progress,
     DisplayPhase Phase,
     bool Triggered,
+    IReadOnlyList<OutputBuffIconState> Buffs,
     IReadOnlyList<string> Lines);
+
+public sealed record OutputBuffIconState(
+    string Id,
+    string IconPath);

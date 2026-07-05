@@ -94,6 +94,7 @@ public sealed record OutputConfig
 {
     public string Id { get; init; } = "";
     public string At { get; init; } = "";
+    public List<string> Buffs { get; init; } = [];
     public List<OutputRuleConfig> Rules { get; init; } = [];
 }
 

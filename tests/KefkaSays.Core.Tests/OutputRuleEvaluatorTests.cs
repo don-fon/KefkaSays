@@ -91,6 +91,22 @@ public sealed class OutputRuleEvaluatorTests
         Assert.Equal(DisplayPhase.Upcoming, outputs.Single(output => output.OutputId == "output-0152").Phase);
     }
 
+    [Fact]
+    public async Task OutputLifecycleExposesConfiguredBuffIcons()
+    {
+        var config = await LoadConfigAsync();
+        config.BuffIcons["加速度炸弹"] = "Assets/Buffs/加速度炸弹.png";
+        config.Outputs.Single(output => output.Id == "output-0109").Buffs.Add("加速度炸弹");
+        var tracker = new OutputLifecycleTracker(config, new OutputRuleEvaluator(config));
+        var state = StateWith(("chaos1-truth", "true"), ("chaos1-duration", "short"));
+
+        var outputs = tracker.GetVisibleOutputs(TimelineTime.Parse("01:05.000"), state);
+
+        var buff = Assert.Single(outputs.Single(output => output.OutputId == "output-0109").Buffs);
+        Assert.Equal("加速度炸弹", buff.Id);
+        Assert.Equal("Assets/Buffs/加速度炸弹.png", buff.IconPath);
+    }
+
     private static IReadOnlyList<string> Evaluate(
         TimelineConfig config,
         OutputRuleEvaluator evaluator,

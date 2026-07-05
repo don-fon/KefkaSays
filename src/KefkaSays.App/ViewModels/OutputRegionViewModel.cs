@@ -1,4 +1,5 @@
 using System.Collections.ObjectModel;
+using System.IO;
 using CommunityToolkit.Mvvm.ComponentModel;
 using KefkaSays.Core.Models;
 using KefkaSays.Core.Services;
@@ -31,22 +32,34 @@ public sealed class OutputRegionViewModel
                 output.OutputId,
                 string.Join(Environment.NewLine, output.Lines),
                 output.Progress,
-                output.Phase.ToString()));
+                output.Phase.ToString(),
+                output.Buffs));
         }
     }
 }
 
 public sealed partial class OutputItemViewModel : ObservableObject
 {
-    public OutputItemViewModel(string outputId, string text, double progress, string phaseStyle)
+    public OutputItemViewModel(
+        string outputId,
+        string text,
+        double progress,
+        string phaseStyle,
+        IReadOnlyList<OutputBuffIconState> buffs)
     {
         OutputId = outputId;
         Text = text;
         Progress = progress;
         PhaseStyle = phaseStyle;
+        foreach (var buff in buffs)
+        {
+            Buffs.Add(new OutputBuffIconViewModel(buff));
+        }
     }
 
     public string OutputId { get; }
+
+    public ObservableCollection<OutputBuffIconViewModel> Buffs { get; } = [];
 
     [ObservableProperty]
     private string _text;
@@ -56,4 +69,20 @@ public sealed partial class OutputItemViewModel : ObservableObject
 
     [ObservableProperty]
     private string _phaseStyle;
+}
+
+public sealed partial class OutputBuffIconViewModel : ObservableObject
+{
+    public OutputBuffIconViewModel(OutputBuffIconState state)
+    {
+        BuffId = state.Id;
+        IconPath = Path.IsPathRooted(state.IconPath)
+            ? state.IconPath
+            : Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, state.IconPath));
+    }
+
+    public string BuffId { get; }
+
+    [ObservableProperty]
+    private string _iconPath;
 }
