@@ -144,7 +144,9 @@ public sealed class MechanicRegionViewModelTests
             var chaos = new MechanicRegionViewModel(config, "chaos", service);
 
             Assert.Equal("chaos-grand-cross-1", chaos.Cards[0].MechanicId);
+            Assert.Equal("Current", chaos.Cards[0].PhaseStyle);
             Assert.Equal("chaos-grand-cross-2", chaos.Cards[1].MechanicId);
+            Assert.Equal("Upcoming", chaos.Cards[1].PhaseStyle);
 
             manualClock.Advance(TimeSpan.FromSeconds(10));
             chaos.Refresh();

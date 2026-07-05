@@ -23,6 +23,7 @@ public sealed class TimelineDisplayServiceTests
         var card = Assert.Single(cards);
         Assert.Equal("chaos-grand-cross-1", card.MechanicId);
         Assert.Equal(50, card.Progress, precision: 1);
+        Assert.Equal(DisplayPhase.Current, card.Phase);
         Assert.False(card.IsResolved);
     }
 
@@ -44,6 +45,31 @@ public sealed class TimelineDisplayServiceTests
             first => Assert.Equal("chaos-grand-cross-1", first.MechanicId),
             second => Assert.Equal("chaos-grand-cross-2", second.MechanicId));
         Assert.Contains(cards[0].Inputs, input => input.InputId == "chaos1-truth" && input.IsActive);
+    }
+
+    [Fact]
+    public async Task VisibleMechanicCardsExposeUpcomingCurrentAndPastPhases()
+    {
+        var config = await LoadConfigAsync();
+        var service = new TimelineDisplayService(config);
+        var state = new FightState();
+
+        var mixedCards = service.GetVisibleMechanicCards(
+            "chaos",
+            TimeSpan.FromSeconds(18),
+            state,
+            activeInput: null);
+
+        Assert.Equal(DisplayPhase.Current, mixedCards.Single(card => card.MechanicId == "chaos-grand-cross-1").Phase);
+        Assert.Equal(DisplayPhase.Upcoming, mixedCards.Single(card => card.MechanicId == "chaos-grand-cross-2").Phase);
+
+        var pastCards = service.GetVisibleMechanicCards(
+            "chaos",
+            TimeSpan.FromSeconds(20),
+            state,
+            activeInput: null);
+
+        Assert.Equal(DisplayPhase.Past, pastCards.Single(card => card.MechanicId == "chaos-grand-cross-1").Phase);
     }
 
     [Fact]

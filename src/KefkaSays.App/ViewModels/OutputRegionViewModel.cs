@@ -30,18 +30,20 @@ public sealed class OutputRegionViewModel
             VisibleOutputs.Add(new OutputItemViewModel(
                 output.OutputId,
                 string.Join(Environment.NewLine, output.Lines),
-                output.Progress));
+                output.Progress,
+                output.Phase.ToString()));
         }
     }
 }
 
 public sealed partial class OutputItemViewModel : ObservableObject
 {
-    public OutputItemViewModel(string outputId, string text, double progress)
+    public OutputItemViewModel(string outputId, string text, double progress, string phaseStyle)
     {
         OutputId = outputId;
         Text = text;
         Progress = progress;
+        PhaseStyle = phaseStyle;
     }
 
     public string OutputId { get; }
@@ -51,4 +53,7 @@ public sealed partial class OutputItemViewModel : ObservableObject
 
     [ObservableProperty]
     private double _progress;
+
+    [ObservableProperty]
+    private string _phaseStyle;
 }

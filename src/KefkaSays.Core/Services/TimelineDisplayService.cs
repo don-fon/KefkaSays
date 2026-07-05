@@ -74,9 +74,22 @@ public sealed class TimelineDisplayService
             mechanic.Title,
             start,
             progress,
+            GetPhase(start, resolve, logicalTime),
             logicalTime >= resolve,
             inputs.Any(input => input.IsActive),
             inputs);
+    }
+
+    private static DisplayPhase GetPhase(TimeSpan start, TimeSpan resolve, TimeSpan logicalTime)
+    {
+        if (logicalTime < start)
+        {
+            return DisplayPhase.Upcoming;
+        }
+
+        return logicalTime < resolve
+            ? DisplayPhase.Current
+            : DisplayPhase.Past;
     }
 
     private static double CalculateProgress(TimeSpan start, TimeSpan resolve, TimeSpan logicalTime)

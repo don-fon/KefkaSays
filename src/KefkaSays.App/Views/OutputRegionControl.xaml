@@ -6,12 +6,8 @@
         <ItemsControl ItemsSource="{Binding VisibleOutputs}" Margin="10,8,10,8">
             <ItemsControl.ItemTemplate>
                 <DataTemplate>
-                    <Border Margin="0,0,0,8"
-                            Padding="8,6"
-                            Background="#551F2733"
-                            BorderBrush="#55485968"
-                            BorderThickness="1"
-                            CornerRadius="4">
+                    <Border Style="{StaticResource OutputItemStyle}"
+                            Tag="{Binding PhaseStyle}">
                         <StackPanel>
                             <ProgressBar Height="6" Maximum="1" Value="{Binding Progress}" />
                             <TextBlock Text="{Binding Text}"

@@ -26,6 +26,30 @@ public sealed class OutputRegionViewModelTests
         Assert.All(viewModel.VisibleOutputs, output => Assert.InRange(output.Progress, 0, 1));
     }
 
+    [Fact]
+    public async Task RefreshExposesPhaseStylesForOverlappingOutputs()
+    {
+        var config = await new TimelineConfigLoader().LoadAsync(FindRepoFile("Config", "timeline.jsonc"));
+        var state = new FightState();
+        state.Accept(new AcceptedInput("chaos1-truth", "true", InputSide.Left, InputSource.Mouse, TimeSpan.Zero));
+        state.Accept(new AcceptedInput("chaos1-duration", "short", InputSide.Left, InputSource.Mouse, TimeSpan.Zero));
+        state.Accept(new AcceptedInput("chaos2-truth", "false", InputSide.Right, InputSource.Mouse, TimeSpan.Zero));
+        state.Accept(new AcceptedInput("exdeath1-truth", "true", InputSide.Left, InputSource.Mouse, TimeSpan.Zero));
+        state.Accept(new AcceptedInput("exdeath1-element", "fire", InputSide.Left, InputSource.Mouse, TimeSpan.Zero));
+        state.Accept(new AcceptedInput("exdeath2-truth", "false", InputSide.Right, InputSource.Mouse, TimeSpan.Zero));
+        state.Accept(new AcceptedInput("kefka-thunder", "true", InputSide.Left, InputSource.Mouse, TimeSpan.Zero));
+        state.Accept(new AcceptedInput("kefka-ice", "false", InputSide.Right, InputSource.Mouse, TimeSpan.Zero));
+        var clock = CreateRunningClockAt(config, "01:48.500");
+        var viewModel = new OutputRegionViewModel(
+            new OutputLifecycleTracker(config, new OutputRuleEvaluator(config)),
+            state,
+            clock);
+
+        Assert.Equal("Past", viewModel.VisibleOutputs.Single(output => output.OutputId == "output-0147").PhaseStyle);
+        Assert.Equal("Current", viewModel.VisibleOutputs.Single(output => output.OutputId == "output-0148").PhaseStyle);
+        Assert.Equal("Upcoming", viewModel.VisibleOutputs.Single(output => output.OutputId == "output-0152").PhaseStyle);
+    }
+
     private static FightClock CreateRunningClockAt(TimelineConfig config, string logicalTime)
     {
         var manualClock = new ManualMonotonicClock();

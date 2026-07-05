@@ -6,6 +6,7 @@ public sealed record MechanicCardState(
     string Title,
     TimeSpan DisplayTime,
     double Progress,
+    DisplayPhase Phase,
     bool IsResolved,
     bool IsActive,
     IReadOnlyList<InputRowState> Inputs);

@@ -18,6 +18,7 @@
                     <DataTemplate>
                         <Border Style="{StaticResource MechanicCardStyle}"
                                 Opacity="{Binding Opacity}"
+                                Tag="{Binding PhaseStyle}"
                                 Visibility="{Binding SlotVisibility}">
                             <Grid>
                                 <Grid.RowDefinitions>

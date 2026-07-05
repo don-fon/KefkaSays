@@ -154,6 +154,9 @@ public sealed partial class MechanicCardViewModel : ObservableObject
     private bool _isActive;
 
     [ObservableProperty]
+    private string _phaseStyle = "";
+
+    [ObservableProperty]
     private double _opacity = 1.0;
 
     [ObservableProperty]
@@ -190,6 +193,7 @@ public sealed partial class MechanicCardViewModel : ObservableObject
         Progress = state.Progress;
         IsResolved = state.IsResolved;
         IsActive = state.IsActive;
+        PhaseStyle = state.Phase.ToString();
         Opacity = IsResolved ? 0.62 : 1.0;
         IsPlaceholder = false;
 
@@ -206,6 +210,7 @@ public sealed partial class MechanicCardViewModel : ObservableObject
         Progress = 0;
         IsResolved = false;
         IsActive = false;
+        PhaseStyle = "";
         Opacity = 0;
         IsPlaceholder = true;
         Inputs.Clear();

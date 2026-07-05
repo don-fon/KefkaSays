@@ -37,6 +37,7 @@ public sealed class OutputLifecycleTracker
                 output.Id,
                 target,
                 CalculateProgress(logicalTime, showAt, target),
+                GetPhase(logicalTime, target),
                 triggeredNow,
                 _evaluator.Evaluate(output, state).Lines));
         }
@@ -45,6 +46,18 @@ public sealed class OutputLifecycleTracker
     }
 
     public void Reset() => _triggered.Clear();
+
+    private static DisplayPhase GetPhase(TimeSpan logicalTime, TimeSpan target)
+    {
+        if (logicalTime < target)
+        {
+            return DisplayPhase.Upcoming;
+        }
+
+        return logicalTime < target + TimeSpan.FromSeconds(1)
+            ? DisplayPhase.Current
+            : DisplayPhase.Past;
+    }
 
     private static double CalculateProgress(TimeSpan logicalTime, TimeSpan showAt, TimeSpan target)
     {

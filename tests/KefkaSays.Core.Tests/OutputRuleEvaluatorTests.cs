@@ -69,6 +69,28 @@ public sealed class OutputRuleEvaluatorTests
         Assert.False(secondAtTarget.Triggered);
     }
 
+    [Fact]
+    public async Task OutputLifecycleExposesUpcomingCurrentAndPastPhases()
+    {
+        var config = await LoadConfigAsync();
+        var tracker = new OutputLifecycleTracker(config, new OutputRuleEvaluator(config));
+        var state = StateWith(
+            ("chaos1-truth", "true"),
+            ("chaos1-duration", "short"),
+            ("chaos2-truth", "false"),
+            ("exdeath1-truth", "true"),
+            ("exdeath1-element", "fire"),
+            ("exdeath2-truth", "false"),
+            ("kefka-thunder", "true"),
+            ("kefka-ice", "false"));
+
+        var outputs = tracker.GetVisibleOutputs(TimelineTime.Parse("01:48.500"), state);
+
+        Assert.Equal(DisplayPhase.Past, outputs.Single(output => output.OutputId == "output-0147").Phase);
+        Assert.Equal(DisplayPhase.Current, outputs.Single(output => output.OutputId == "output-0148").Phase);
+        Assert.Equal(DisplayPhase.Upcoming, outputs.Single(output => output.OutputId == "output-0152").Phase);
+    }
+
     private static IReadOnlyList<string> Evaluate(
         TimelineConfig config,
         OutputRuleEvaluator evaluator,

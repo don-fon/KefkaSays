@@ -25,6 +25,33 @@
         <Setter Property="TextAlignment" Value="Center" />
         <Setter Property="Margin" Value="14,18,14,0" />
     </Style>
+    <Style x:Key="OutputItemStyle" TargetType="Border">
+        <Setter Property="Margin" Value="0,0,0,8" />
+        <Setter Property="Padding" Value="8,6" />
+        <Setter Property="Background" Value="#55313A47" />
+        <Setter Property="BorderBrush" Value="#556D8099" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="4" />
+        <Setter Property="Opacity" Value="0.78" />
+        <Style.Triggers>
+            <Trigger Property="Tag" Value="Upcoming">
+                <Setter Property="Background" Value="#55404A58" />
+                <Setter Property="BorderBrush" Value="#668DA5C4" />
+                <Setter Property="Opacity" Value="0.82" />
+            </Trigger>
+            <Trigger Property="Tag" Value="Current">
+                <Setter Property="Background" Value="#B5526B2E" />
+                <Setter Property="BorderBrush" Value="#FFFFD36A" />
+                <Setter Property="BorderThickness" Value="2" />
+                <Setter Property="Opacity" Value="1" />
+            </Trigger>
+            <Trigger Property="Tag" Value="Past">
+                <Setter Property="Background" Value="#3329323D" />
+                <Setter Property="BorderBrush" Value="#444F5E70" />
+                <Setter Property="Opacity" Value="0.45" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
     <Style x:Key="OverlayButtonStyle" TargetType="Button">
         <Setter Property="MinWidth" Value="92" />
         <Setter Property="Height" Value="24" />
@@ -94,5 +121,20 @@
         <Setter Property="CornerRadius" Value="4" />
         <Setter Property="Padding" Value="7,5" />
         <Setter Property="Margin" Value="0,0,0,4" />
+        <Style.Triggers>
+            <Trigger Property="Tag" Value="Upcoming">
+                <Setter Property="Background" Value="#55313A47" />
+                <Setter Property="BorderBrush" Value="#667890AA" />
+            </Trigger>
+            <Trigger Property="Tag" Value="Current">
+                <Setter Property="Background" Value="#88405D6B" />
+                <Setter Property="BorderBrush" Value="#FF6DD9FF" />
+                <Setter Property="BorderThickness" Value="2" />
+            </Trigger>
+            <Trigger Property="Tag" Value="Past">
+                <Setter Property="Background" Value="#331F2733" />
+                <Setter Property="BorderBrush" Value="#40485968" />
+            </Trigger>
+        </Style.Triggers>
     </Style>
 </ResourceDictionary>
