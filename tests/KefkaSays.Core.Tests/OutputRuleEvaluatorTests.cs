@@ -52,7 +52,7 @@ public sealed class OutputRuleEvaluatorTests
     }
 
     [Fact]
-    public void OutputLifecycleExposesUpcomingCurrentAndPastPhases()
+    public void OutputLifecycleLimitsVisibleOutputsByPhasePriority()
     {
         var config = TestTimelineConfigFactory.CreateOutputConfig();
         var tracker = new OutputLifecycleTracker(config, new OutputRuleEvaluator(config));
@@ -60,7 +60,8 @@ public sealed class OutputRuleEvaluatorTests
 
         var outputs = tracker.GetVisibleOutputs(TimelineTime.Parse("01:48.500"), state);
 
-        Assert.Equal(DisplayPhase.Past, outputs.Single(output => output.OutputId == "output-0147").Phase);
+        Assert.Equal(2, outputs.Count);
+        Assert.DoesNotContain(outputs, output => output.OutputId == "output-0147");
         Assert.Equal(DisplayPhase.Current, outputs.Single(output => output.OutputId == "output-0148").Phase);
         Assert.Equal(DisplayPhase.Upcoming, outputs.Single(output => output.OutputId == "output-0152").Phase);
     }

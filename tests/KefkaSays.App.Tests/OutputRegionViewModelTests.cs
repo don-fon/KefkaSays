@@ -25,7 +25,7 @@ public sealed class OutputRegionViewModelTests
     }
 
     [Fact]
-    public void RefreshExposesPhaseStylesForOverlappingOutputs()
+    public void RefreshLimitsOverlappingOutputsByPhasePriority()
     {
         var config = TestTimelineConfigFactory.CreateOutputConfig();
         var state = StateWith(("chaos1-truth", "true"), ("chaos1-duration", "short"));
@@ -35,7 +35,8 @@ public sealed class OutputRegionViewModelTests
             state,
             clock);
 
-        Assert.Equal("Past", viewModel.VisibleOutputs.Single(output => output.OutputId == "output-0147").PhaseStyle);
+        Assert.Equal(2, viewModel.VisibleOutputs.Count);
+        Assert.DoesNotContain(viewModel.VisibleOutputs, output => output.OutputId == "output-0147");
         Assert.Equal("Current", viewModel.VisibleOutputs.Single(output => output.OutputId == "output-0148").PhaseStyle);
         Assert.Equal("Upcoming", viewModel.VisibleOutputs.Single(output => output.OutputId == "output-0152").PhaseStyle);
     }

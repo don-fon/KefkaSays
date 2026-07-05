@@ -28,7 +28,13 @@ public sealed class OutputLifecycleTracker
             }
         }
 
-        return visible;
+        return visible
+            .OrderBy(output => GetDisplayPriority(output.Phase))
+            .ThenBy(output => Math.Abs((output.TargetTime - logicalTime).TotalMilliseconds))
+            .ThenBy(output => output.TargetTime)
+            .Take(_config.Display.MaxCardsPerRegion)
+            .OrderBy(output => output.TargetTime)
+            .ToList();
     }
 
     public void Reset() => _triggered.Clear();
@@ -111,6 +117,14 @@ public sealed class OutputLifecycleTracker
             ? DisplayPhase.Current
             : DisplayPhase.Past;
     }
+
+    private static int GetDisplayPriority(DisplayPhase phase) => phase switch
+    {
+        DisplayPhase.Current => 0,
+        DisplayPhase.Upcoming => 1,
+        DisplayPhase.Past => 2,
+        _ => 3
+    };
 
     private static DisplayPhase GetSpanPhase(TimeSpan logicalTime, TimeSpan start, TimeSpan resolve)
     {
