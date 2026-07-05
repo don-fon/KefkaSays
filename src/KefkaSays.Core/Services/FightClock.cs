@@ -19,6 +19,7 @@ public interface IFightClock
     void Start();
     void Reset();
     void ScheduleCorrection(TimeSpan correction);
+    void FastForwardTo(TimeSpan logicalTime);
     void HoldAt(TimeSpan logicalTime);
     void ReleaseHold();
 }
@@ -104,6 +105,20 @@ public sealed class FightClock : IFightClock
 
         ApplySmoothCorrection();
         _pendingCorrection += correction;
+    }
+
+    public void FastForwardTo(TimeSpan logicalTime)
+    {
+        if (State != ClockState.Running || logicalTime <= LogicalTime)
+        {
+            return;
+        }
+
+        var now = _monotonicClock.Elapsed;
+        _heldLogicalTime = null;
+        _startedAt = now + _initialTime + _appliedCorrection - logicalTime;
+        _lastObservedLogicalTime = logicalTime;
+        _lastCorrectionSample = now;
     }
 
     public void HoldAt(TimeSpan logicalTime)

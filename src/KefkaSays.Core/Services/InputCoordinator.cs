@@ -57,19 +57,40 @@ public sealed class InputCoordinator
         if (isFirstInput)
         {
             _clock.Start();
+            FastForwardEarlyInput(input, logicalTime);
         }
         else
         {
-            var calculated = _synchronizer.CalculateCorrection(input, _earliestOrderByEnableAt[input.EnableAt], logicalTime);
-            if (calculated != TimeSpan.Zero)
+            if (FastForwardEarlyInput(input, logicalTime))
             {
-                _clock.ScheduleCorrection(calculated);
-                correction = calculated;
+                correction = _synchronizer.GetSyncAnchor(input) - logicalTime;
+            }
+            else
+            {
+                var calculated = _synchronizer.CalculateCorrection(input, _earliestOrderByEnableAt[input.EnableAt], logicalTime);
+                if (calculated != TimeSpan.Zero)
+                {
+                    _clock.ScheduleCorrection(calculated);
+                    correction = calculated;
+                }
             }
         }
 
         _clock.ReleaseHold();
         return InputSubmissionResult.AcceptedResult(accepted, correction);
+    }
+
+    private bool FastForwardEarlyInput(InputConfig input, TimeSpan observedLogicalTime)
+    {
+        var anchor = _synchronizer.GetSyncAnchor(input);
+        if (observedLogicalTime >= anchor)
+        {
+            return false;
+        }
+
+        _clock.ReleaseHold();
+        _clock.FastForwardTo(anchor);
+        return true;
     }
 
     public void DelayClockForMissingCurrentInput()

@@ -32,6 +32,23 @@ public sealed class FightClockInputCoordinatorTests
     }
 
     [Fact]
+    public void FirstEarlyInputFastForwardsToInputAnchor()
+    {
+        var (clock, coordinator, _) = CreateCoordinator(CreateConfig(
+            Mechanic(
+                "first-mechanic",
+                "00:20.000",
+                "00:30.000",
+                Input("first", 1, "00:20.000", earlyEnableSeconds: 5))));
+
+        var result = coordinator.SubmitInput(InputSide.Left, InputSource.Keyboard);
+
+        Assert.True(result.Accepted);
+        Assert.Equal(ClockState.Running, clock.State);
+        Assert.Equal(TimeSpan.FromSeconds(20), clock.LogicalTime);
+    }
+
+    [Fact]
     public async Task KeyboardAndMouseUseEquivalentBusinessResult()
     {
         var (_, keyboardCoordinator, _) = await CreateCoordinatorAsync();
@@ -143,6 +160,31 @@ public sealed class FightClockInputCoordinatorTests
 
         Assert.True(result.Accepted);
         Assert.Null(result.ScheduledCorrection);
+    }
+
+    [Fact]
+    public void LaterEarlyInputFastForwardsToInputAnchor()
+    {
+        var (clock, coordinator, manualTime) = CreateCoordinator(CreateConfig(
+            Mechanic(
+                "starter",
+                "00:10.000",
+                "00:15.000",
+                Input("first", 1, "00:10.000", earlyEnableSeconds: 5)),
+            Mechanic(
+                "early-second",
+                "00:25.000",
+                "00:35.000",
+                Input("second", 2, "00:25.000", earlyEnableSeconds: 5))));
+
+        coordinator.SubmitInput(InputSide.Left, InputSource.Keyboard);
+        manualTime.Advance(TimeSpan.FromSeconds(8));
+
+        var result = coordinator.SubmitInput(InputSide.Left, InputSource.Mouse);
+
+        Assert.True(result.Accepted);
+        Assert.Equal(TimeSpan.FromSeconds(25), clock.LogicalTime);
+        Assert.Equal(TimeSpan.FromSeconds(2), result.ScheduledCorrection);
     }
 
     [Fact]

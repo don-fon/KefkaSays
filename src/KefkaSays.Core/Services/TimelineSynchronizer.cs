@@ -22,14 +22,17 @@ public sealed class TimelineSynchronizer
         }
 
         var syncWindow = _syncWindows[input.Id];
+        if (observedLogicalTime < syncWindow.Anchor)
+        {
+            return TimeSpan.Zero;
+        }
+
         if (observedLogicalTime >= syncWindow.Anchor && observedLogicalTime <= syncWindow.LatestExpected)
         {
             return TimeSpan.Zero;
         }
 
-        var desired = observedLogicalTime < syncWindow.Anchor
-            ? syncWindow.Anchor - observedLogicalTime
-            : syncWindow.LatestExpected - observedLogicalTime;
+        var desired = syncWindow.LatestExpected - observedLogicalTime;
 
         var clamped = Clamp(
             desired,
@@ -48,6 +51,8 @@ public sealed class TimelineSynchronizer
         return _syncWindows.TryGetValue(input.Id, out var syncWindow) &&
             observedLogicalTime > syncWindow.LatestExpected;
     }
+
+    public TimeSpan GetSyncAnchor(InputConfig input) => _syncWindows[input.Id].Anchor;
 
     public void Reset()
     {
