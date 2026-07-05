@@ -41,14 +41,14 @@
                                                 <Button Content="{Binding LeftButtonText}"
                                                         Command="{Binding SubmitLeftCommand}"
                                                         IsEnabled="{Binding IsActive}"
-                                                        Tag="{Binding IsLeftSelected}"
+                                                        Tag="{Binding LeftOptionState}"
                                                         PreviewMouseLeftButtonDown="SubmitButtonPreviewMouseLeftButtonDown"
                                                         Style="{StaticResource OverlayButtonStyle}" />
                                                 <Button Grid.Column="2"
                                                         Content="{Binding RightButtonText}"
                                                         Command="{Binding SubmitRightCommand}"
                                                         IsEnabled="{Binding IsActive}"
-                                                        Tag="{Binding IsRightSelected}"
+                                                        Tag="{Binding RightOptionState}"
                                                         PreviewMouseLeftButtonDown="SubmitButtonPreviewMouseLeftButtonDown"
                                                         Style="{StaticResource OverlayButtonStyle}" />
                                             </Grid>

@@ -54,7 +54,7 @@
             </Setter.Value>
         </Setter>
         <Style.Triggers>
-            <Trigger Property="Tag" Value="True">
+            <Trigger Property="Tag" Value="Selected">
                 <Setter Property="Foreground" Value="#FFFFFFFF" />
                 <Setter Property="Background" Value="#8F1F6B5C" />
                 <Setter Property="BorderBrush" Value="#FF61E6C5" />
@@ -77,7 +77,7 @@
             <MultiTrigger>
                 <MultiTrigger.Conditions>
                     <Condition Property="IsEnabled" Value="False" />
-                    <Condition Property="Tag" Value="True" />
+                    <Condition Property="Tag" Value="Selected" />
                 </MultiTrigger.Conditions>
                 <Setter Property="Opacity" Value="0.95" />
                 <Setter Property="Foreground" Value="#FFFFFFFF" />

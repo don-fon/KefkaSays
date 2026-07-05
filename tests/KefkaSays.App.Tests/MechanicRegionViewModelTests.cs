@@ -49,6 +49,8 @@ public sealed class MechanicRegionViewModelTests
             Assert.True(activeInput.IsHighlighted);
             Assert.False(activeInput.IsLeftSelected);
             Assert.False(activeInput.IsRightSelected);
+            Assert.Equal("", activeInput.LeftOptionState);
+            Assert.Equal("", activeInput.RightOptionState);
             Assert.DoesNotContain(
                 exdeath.Cards.SelectMany(card => card.Inputs),
                 input => input.IsHighlighted);
@@ -73,6 +75,8 @@ public sealed class MechanicRegionViewModelTests
             Assert.False(completedInput.IsHighlighted);
             Assert.True(completedInput.IsLeftSelected);
             Assert.False(completedInput.IsRightSelected);
+            Assert.Equal("Selected", completedInput.LeftOptionState);
+            Assert.Equal("", completedInput.RightOptionState);
             Assert.Equal("true", service.State.Inputs["chaos1-truth"].Value);
         }
     }
@@ -93,6 +97,8 @@ public sealed class MechanicRegionViewModelTests
             var completedInput = chaos.Cards.SelectMany(card => card.Inputs).Single(input => input.InputId == "chaos1-truth");
             Assert.False(completedInput.IsLeftSelected);
             Assert.True(completedInput.IsRightSelected);
+            Assert.Equal("", completedInput.LeftOptionState);
+            Assert.Equal("Selected", completedInput.RightOptionState);
             Assert.Equal("false", service.State.Inputs["chaos1-truth"].Value);
         }
     }
