@@ -76,15 +76,73 @@ public sealed class FightClockInputCoordinatorTests
     [Fact]
     public async Task LateInputCorrectionIsClamped()
     {
-        var (_, coordinator, manualTime) = await CreateCoordinatorAsync();
+        var (_, coordinator, manualTime) = CreateCoordinator(CreateConfig(
+            Mechanic(
+                "starter",
+                "00:10.000",
+                "00:15.000",
+                Input("first", 1, "00:10.000", earlyEnableSeconds: 5)),
+            Mechanic(
+                "start-opened",
+                "00:20.000",
+                "00:30.000",
+                Input("second", 2, "00:20.000"))));
 
         coordinator.SubmitInput(InputSide.Left, InputSource.Keyboard);
-        manualTime.Advance(TimeSpan.FromSeconds(20));
+        manualTime.Advance(TimeSpan.FromSeconds(17));
 
         var result = coordinator.SubmitInput(InputSide.Left, InputSource.Mouse);
 
         Assert.True(result.Accepted);
         Assert.Equal(TimeSpan.FromMilliseconds(-500), result.ScheduledCorrection);
+    }
+
+    [Fact]
+    public void MechanicStartInputDoesNotCorrectBeforeMechanicResolve()
+    {
+        var (_, coordinator, manualTime) = CreateCoordinator(CreateConfig(
+            Mechanic(
+                "starter",
+                "00:10.000",
+                "00:15.000",
+                Input("first", 1, "00:10.000", earlyEnableSeconds: 5)),
+            Mechanic(
+                "start-opened",
+                "00:20.000",
+                "00:30.000",
+                Input("second", 2, "00:20.000"))));
+
+        coordinator.SubmitInput(InputSide.Left, InputSource.Keyboard);
+        manualTime.Advance(TimeSpan.FromSeconds(14));
+
+        var result = coordinator.SubmitInput(InputSide.Left, InputSource.Mouse);
+
+        Assert.True(result.Accepted);
+        Assert.Null(result.ScheduledCorrection);
+    }
+
+    [Fact]
+    public void PostStartInputKeepsConfiguredDelayWindow()
+    {
+        var (_, coordinator, manualTime) = CreateCoordinator(CreateConfig(
+            Mechanic(
+                "starter",
+                "00:10.000",
+                "00:15.000",
+                Input("first", 1, "00:10.000", earlyEnableSeconds: 5)),
+            Mechanic(
+                "post-start",
+                "00:20.000",
+                "00:30.000",
+                Input("second", 2, "00:30.000"))));
+
+        coordinator.SubmitInput(InputSide.Left, InputSource.Keyboard);
+        manualTime.Advance(TimeSpan.FromSeconds(24));
+
+        var result = coordinator.SubmitInput(InputSide.Left, InputSource.Mouse);
+
+        Assert.True(result.Accepted);
+        Assert.Null(result.ScheduledCorrection);
     }
 
     [Fact]
@@ -170,6 +228,16 @@ public sealed class FightClockInputCoordinatorTests
 
     private static TimelineConfig CreateConfig(params InputConfig[] inputs)
     {
+        return CreateConfig(
+            Mechanic(
+                "test-mechanic",
+                "00:10.000",
+                "00:40.000",
+                inputs));
+    }
+
+    private static TimelineConfig CreateConfig(params MechanicConfig[] mechanics)
+    {
         return new TimelineConfig
         {
             Version = 1,
@@ -200,18 +268,24 @@ public sealed class FightClockInputCoordinatorTests
             {
                 ["test"] = new() { Title = "Test", Position = "TopLeft" }
             },
-            Mechanics =
-            [
-                new MechanicConfig
-                {
-                    Id = "test-mechanic",
-                    Region = "test",
-                    Title = "Test Mechanic",
-                    Start = "00:10.000",
-                    Resolve = "00:40.000",
-                    Inputs = inputs.ToList()
-                }
-            ]
+            Mechanics = mechanics.ToList()
+        };
+    }
+
+    private static MechanicConfig Mechanic(
+        string id,
+        string start,
+        string resolve,
+        params InputConfig[] inputs)
+    {
+        return new MechanicConfig
+        {
+            Id = id,
+            Region = "test",
+            Title = "Test Mechanic",
+            Start = start,
+            Resolve = resolve,
+            Inputs = inputs.ToList()
         };
     }
 

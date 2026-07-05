@@ -5,11 +5,13 @@ namespace KefkaSays.Core.Services;
 public sealed class TimelineSynchronizer
 {
     private readonly TimelineConfig _config;
+    private readonly IReadOnlyDictionary<string, InputSyncWindow> _syncWindows;
     private TimeSpan _totalCorrection;
 
     public TimelineSynchronizer(TimelineConfig config)
     {
         _config = config;
+        _syncWindows = BuildSyncWindows(config);
     }
 
     public TimeSpan CalculateCorrection(InputConfig input, int earliestOrderForEnableAt, TimeSpan observedLogicalTime)
@@ -19,16 +21,15 @@ public sealed class TimelineSynchronizer
             return TimeSpan.Zero;
         }
 
-        var anchor = TimelineTime.Parse(input.EnableAt);
-        var maxDelayEnd = anchor + TimeSpan.FromSeconds(_config.Sync.MaxInputDelaySeconds);
-        if (observedLogicalTime >= anchor && observedLogicalTime <= maxDelayEnd)
+        var syncWindow = _syncWindows[input.Id];
+        if (observedLogicalTime >= syncWindow.Anchor && observedLogicalTime <= syncWindow.LatestExpected)
         {
             return TimeSpan.Zero;
         }
 
-        var desired = observedLogicalTime < anchor
-            ? anchor - observedLogicalTime
-            : maxDelayEnd - observedLogicalTime;
+        var desired = observedLogicalTime < syncWindow.Anchor
+            ? syncWindow.Anchor - observedLogicalTime
+            : syncWindow.LatestExpected - observedLogicalTime;
 
         var clamped = Clamp(
             desired,
@@ -56,4 +57,30 @@ public sealed class TimelineSynchronizer
 
         return value > max ? max : value;
     }
+
+    private static IReadOnlyDictionary<string, InputSyncWindow> BuildSyncWindows(TimelineConfig config)
+    {
+        return config.Mechanics
+            .SelectMany(mechanic => mechanic.Inputs.Select(input =>
+            {
+                var anchor = TimelineTime.Parse(input.EnableAt);
+                var latestExpected = GetLatestExpectedTime(config, mechanic, anchor);
+                return KeyValuePair.Create(input.Id, new InputSyncWindow(anchor, latestExpected));
+            }))
+            .ToDictionary(pair => pair.Key, pair => pair.Value, StringComparer.OrdinalIgnoreCase);
+    }
+
+    private static TimeSpan GetLatestExpectedTime(TimelineConfig config, MechanicConfig mechanic, TimeSpan anchor)
+    {
+        if (mechanic.Start is not null &&
+            TimelineTime.Parse(mechanic.Start) == anchor &&
+            mechanic.Resolve is not null)
+        {
+            return TimelineTime.Parse(mechanic.Resolve);
+        }
+
+        return anchor + TimeSpan.FromSeconds(config.Sync.MaxInputDelaySeconds);
+    }
+
+    private sealed record InputSyncWindow(TimeSpan Anchor, TimeSpan LatestExpected);
 }
