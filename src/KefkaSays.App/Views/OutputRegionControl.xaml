@@ -10,9 +10,27 @@
                             Tag="{Binding PhaseStyle}">
                         <StackPanel>
                             <ProgressBar Height="6" Maximum="1" Value="{Binding Progress}" />
+                            <TextBlock Text="{Binding Title}"
+                                       Foreground="#FFFFFFFF"
+                                       FontSize="21"
+                                       FontWeight="SemiBold"
+                                       TextAlignment="Center"
+                                       TextTrimming="CharacterEllipsis"
+                                       Margin="0,8,0,0">
+                                <TextBlock.Style>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="Visibility" Value="Visible" />
+                                        <Style.Triggers>
+                                            <Trigger Property="Text" Value="">
+                                                <Setter Property="Visibility" Value="Collapsed" />
+                                            </Trigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
                             <ItemsControl ItemsSource="{Binding Buffs}"
                                           HorizontalAlignment="Center"
-                                          Margin="0,8,0,0">
+                                          Margin="0,6,0,0">
                                 <ItemsControl.ItemsPanel>
                                     <ItemsPanelTemplate>
                                         <StackPanel Orientation="Horizontal" />
@@ -38,7 +56,7 @@
                             <TextBlock Text="{Binding Text}"
                                        Style="{StaticResource OutputTextStyle}"
                                        FontSize="20"
-                                       Margin="0,8,0,0" />
+                                       Margin="0,6,0,0" />
                         </StackPanel>
                     </Border>
                 </DataTemplate>

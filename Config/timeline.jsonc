@@ -31,22 +31,14 @@
     "output": { "position": "BottomRight" }
   },
   "mechanics": [
-    {
-      "id": "kefka-noisy-soul-strike",
-      "region": "kefka",
-      "title": "闹哄哄魂击",
-      "start": "00:00.000",
-      "resolve": "00:05.000",
-      "inputs": []
-    },
-    {
-      "id": "kefka-strange-magic-1",
-      "region": "kefka",
-      "title": "玄乎乎魔法1",
-      "start": "00:09.000",
-      "resolve": "00:14.000",
-      "inputs": []
-    },
+    // {
+    //   "id": "kefka-strange-magic-1",
+    //   "region": "kefka",
+    //   "title": "玄乎乎魔法1",
+    //   "start": "00:09.000",
+    //   "resolve": "00:14.000",
+    //   "inputs": []
+    // },
     {
       "id": "chaos-grand-cross-1",
       "region": "chaos",
@@ -99,14 +91,14 @@
       ],
       "buffs": ["混沌之水","混沌之炎"]
     },
-    {
-      "id": "kefka-strange-magic-2",
-      "region": "kefka",
-      "title": "玄乎乎魔法2",
-      "start": "00:24.000",
-      "resolve": "00:29.000",
-      "inputs": []
-    },
+    // {
+    //   "id": "kefka-strange-magic-2",
+    //   "region": "kefka",
+    //   "title": "玄乎乎魔法2",
+    //   "start": "00:24.000",
+    //   "resolve": "00:29.000",
+    //   "inputs": []
+    // },
     {
       "id": "chaos-grand-cross-2",
       "region": "chaos",
@@ -143,14 +135,14 @@
       ],
       "buffs": ["混沌之水","混沌之炎"]
     },
-    {
-      "id": "kefka-strange-magic-3",
-      "region": "kefka",
-      "title": "玄乎乎魔法3",
-      "start": "00:39.000",
-      "resolve": "00:44.000",
-      "inputs": []
-    },
+    // {
+    //   "id": "kefka-strange-magic-3",
+    //   "region": "kefka",
+    //   "title": "玄乎乎魔法3",
+    //   "start": "00:39.000",
+    //   "resolve": "00:44.000",
+    //   "inputs": []
+    // },
     {
       "id": "chaos-grand-cross-3",
       "region": "chaos",
@@ -167,16 +159,16 @@
       "start": "00:55.000",
       "resolve": "01:01.000",
       "inputs": [],
-      "buffs": ["死者之伤","生者之伤"]
+      "buffs": ["死者之伤","生者之伤","亚拉戈领域","超越死亡"]
     },
-    {
-      "id": "kefka-magic-storage",
-      "region": "kefka",
-      "title": "魔法存储",
-      "start": "01:06.000",
-      "resolve": "01:09.000",
-      "inputs": []
-    },
+    // {
+    //   "id": "kefka-magic-storage",
+    //   "region": "kefka",
+    //   "title": "魔法存储",
+    //   "start": "01:06.000",
+    //   "resolve": "01:09.000",
+    //   "inputs": []
+    // },
     {
       "id": "kefka-thunder-cast",
       "region": "kefka",
@@ -194,14 +186,14 @@
         }
       ]
     },
-    {
-      "id": "kefka-ultimate-1",
-      "region": "kefka",
-      "title": "扑腾腾究极",
-      "start": "01:22.000",
-      "resolve": "01:27.000",
-      "inputs": []
-    },
+    // {
+    //   "id": "kefka-ultimate-1",
+    //   "region": "kefka",
+    //   "title": "扑腾腾究极",
+    //   "start": "01:22.000",
+    //   "resolve": "01:27.000",
+    //   "inputs": []
+    // },
     {
       "id": "kefka-ice-cast",
       "region": "kefka",
@@ -219,27 +211,16 @@
         }
       ]
     },
-    {
-      "id": "kefka-magic-release",
-      "region": "kefka",
-      "title": "魔法放出",
-      "start": "01:41.000",
-      "resolve": "01:48.000",
-      "inputs": []
-    }
+    // {
+    //   "id": "kefka-magic-release",
+    //   "region": "kefka",
+    //   "title": "魔法放出",
+    //   "start": "01:41.000",
+    //   "resolve": "01:48.000",
+    //   "inputs": []
+    // }
   ],
   "outputs": [
-    {
-      "id": "output-0104",
-      "at": "01:04.000",
-      "rules": [
-        {
-          "type": "literal",
-          "text": "亚拉戈领域 / 超越死亡"
-        }
-      ],
-      "buffs": ["亚拉戈领域","超越死亡"]
-    },
     {
       "id": "output-0109",
       "at": "01:09.000",
@@ -291,23 +272,10 @@
     },
     {
       "id": "output-0124",
-      "at": "01:24.000",
+      "title": "混沌之火",
+      "start": "01:24.000",
+      "resolve": "01:29.000",
       "rules": [
-        {
-          "type": "literal",
-          "text": "混沌之火放置"
-        }
-      ],
-      "buffs": ["混沌之炎"]
-    },
-    {
-      "id": "output-0129",
-      "at": "01:29.000",
-      "rules": [
-        {
-          "type": "literal",
-          "text": "混沌之火判定"
-        },
         {
           "type": "conditionalMap",
           "condition": "exdeath1-element",
@@ -373,53 +341,10 @@
     },
     {
       "id": "output-0147",
-      "at": "01:47.000",
+      "title": "混沌之水",
+      "start": "01:47.000",
+      "resolve": "01:52.000",
       "rules": [
-        {
-          "type": "literal",
-          "text": "混沌之水放置"
-        }
-      ],
-      "buffs": ["混沌之水"]
-    },
-    {
-      "id": "output-0148",
-      "at": "01:48.000",
-      "rules": [
-        {
-          "type": "literal",
-          "text": "魔法放出"
-        },
-        {
-          "type": "literal",
-          "text": "劈啪啪暴雷 & 扩大大冰封预兆"
-        },
-        {
-          "type": "map",
-          "input": "kefka-thunder",
-          "map": {
-            "true": "真雷",
-            "false": "假雷"
-          }
-        },
-        {
-          "type": "map",
-          "input": "kefka-ice",
-          "map": {
-            "true": "真冰",
-            "false": "假冰"
-          }
-        }
-      ]
-    },
-    {
-      "id": "output-0152",
-      "at": "01:52.000",
-      "rules": [
-        {
-          "type": "literal",
-          "text": "混沌之水判定"
-        },
         {
           "type": "conditionalMap",
           "condition": "exdeath1-element",
@@ -435,12 +360,36 @@
       "buffs": ["混沌之水"]
     },
     {
-      "id": "output-0153",
-      "at": "01:53.000",
+      "id": "output-0148",
+      "at": "01:48.000",
       "rules": [
         {
           "type": "literal",
-          "text": "劈啪啪暴雷 & 扩大大冰封判定"
+          "text": "魔法放出"
+        }
+      ]
+    },
+    {
+      "id": "output-0148-thunder-ice",
+      "title": "劈啪啪暴雷 & 扩大大冰封",
+      "start": "01:48.000",
+      "resolve": "01:53.000",
+      "rules": [
+        {
+          "type": "map",
+          "input": "kefka-thunder",
+          "map": {
+            "true": "真雷",
+            "false": "假雷"
+          }
+        },
+        {
+          "type": "map",
+          "input": "kefka-ice",
+          "map": {
+            "true": "真冰",
+            "false": "假冰"
+          }
         }
       ]
     }

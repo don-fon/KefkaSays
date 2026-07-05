@@ -30,7 +30,9 @@ public sealed class OutputRegionViewModel
         {
             VisibleOutputs.Add(new OutputItemViewModel(
                 output.OutputId,
+                output.Title,
                 string.Join(Environment.NewLine, output.Lines),
+                output.IsSpan,
                 output.Progress,
                 output.Phase.ToString(),
                 output.Buffs));
@@ -42,13 +44,17 @@ public sealed partial class OutputItemViewModel : ObservableObject
 {
     public OutputItemViewModel(
         string outputId,
+        string title,
         string text,
+        bool isSpan,
         double progress,
         string phaseStyle,
         IReadOnlyList<OutputBuffIconState> buffs)
     {
         OutputId = outputId;
+        Title = title;
         Text = text;
+        IsSpan = isSpan;
         Progress = progress;
         PhaseStyle = phaseStyle;
         foreach (var buff in buffs)
@@ -58,6 +64,10 @@ public sealed partial class OutputItemViewModel : ObservableObject
     }
 
     public string OutputId { get; }
+
+    public string Title { get; }
+
+    public bool IsSpan { get; }
 
     public ObservableCollection<OutputBuffIconViewModel> Buffs { get; } = [];
 

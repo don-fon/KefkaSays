@@ -93,7 +93,10 @@ public sealed record InputOption
 public sealed record OutputConfig
 {
     public string Id { get; init; } = "";
-    public string At { get; init; } = "";
+    public string? At { get; init; }
+    public string? Start { get; init; }
+    public string? Resolve { get; init; }
+    public string Title { get; init; } = "";
     public List<string> Buffs { get; init; } = [];
     public List<OutputRuleConfig> Rules { get; init; } = [];
 }

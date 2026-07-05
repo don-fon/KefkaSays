@@ -180,10 +180,7 @@ public sealed class TimelineConfigValidator
                 errors.Add($"Duplicate output id '{output.Id}'.");
             }
 
-            if (!TimelineTime.TryParse(output.At, out _))
-            {
-                errors.Add($"Output '{output.Id}' at must use mm:ss.fff format.");
-            }
+            ValidateOutputTime(output, errors);
 
             foreach (var rule in output.Rules)
             {
@@ -192,6 +189,40 @@ public sealed class TimelineConfigValidator
 
             ValidateOutputBuffs(output, config.BuffIcons, errors);
         }
+    }
+
+    private static void ValidateOutputTime(OutputConfig output, List<string> errors)
+    {
+        var hasAt = !string.IsNullOrWhiteSpace(output.At);
+        var hasStartOrResolve = !string.IsNullOrWhiteSpace(output.Start) || !string.IsNullOrWhiteSpace(output.Resolve);
+        if (hasAt == hasStartOrResolve)
+        {
+            errors.Add($"Output '{output.Id}' must provide either at or start/resolve time.");
+            return;
+        }
+
+        if (hasAt)
+        {
+            if (!TimelineTime.TryParse(output.At, out _))
+            {
+                errors.Add($"Output '{output.Id}' at must use mm:ss.fff format.");
+            }
+
+            return;
+        }
+
+        if (!TimelineTime.TryParse(output.Start, out var start) || !TimelineTime.TryParse(output.Resolve, out var resolve))
+        {
+            errors.Add($"Output '{output.Id}' start/resolve must use mm:ss.fff format.");
+            return;
+        }
+
+        if (resolve <= start)
+        {
+            errors.Add($"Output '{output.Id}' resolve must be after start.");
+        }
+
+        Require(!string.IsNullOrWhiteSpace(output.Title), $"Output '{output.Id}' span title is required.", errors);
     }
 
     private static void ValidateOutputBuffs(

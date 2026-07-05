@@ -126,11 +126,12 @@ public sealed class TimelineConfigValidatorTests
         var config = await _loader.LoadAsync(FindRepoFile("Config", "timeline.jsonc"));
         var outputIds = config.Outputs.Select(output => output.Id).ToHashSet(StringComparer.OrdinalIgnoreCase);
 
-        Assert.Contains("output-0104", outputIds);
-        Assert.Contains("output-0129", outputIds);
+        Assert.DoesNotContain("output-0104", outputIds);
+        Assert.DoesNotContain("output-0129", outputIds);
         Assert.Contains("output-0147", outputIds);
-        Assert.Contains("output-0152", outputIds);
-        Assert.Contains("output-0153", outputIds);
+        Assert.Contains("output-0148-thunder-ice", outputIds);
+        Assert.DoesNotContain("output-0152", outputIds);
+        Assert.DoesNotContain("output-0153", outputIds);
         Assert.DoesNotContain("output-0158", outputIds);
     }
 
