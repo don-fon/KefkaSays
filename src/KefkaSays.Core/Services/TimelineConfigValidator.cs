@@ -222,7 +222,6 @@ public sealed class TimelineConfigValidator
             errors.Add($"Output '{output.Id}' resolve must be after start.");
         }
 
-        Require(!string.IsNullOrWhiteSpace(output.Title), $"Output '{output.Id}' span title is required.", errors);
     }
 
     private static void ValidateOutputBuffs(

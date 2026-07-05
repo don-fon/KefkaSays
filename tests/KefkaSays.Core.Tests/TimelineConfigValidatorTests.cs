@@ -84,6 +84,29 @@ public sealed class TimelineConfigValidatorTests
     }
 
     [Fact]
+    public void TitlelessOutputSpanCanValidate()
+    {
+        var config = TestTimelineConfigFactory.CreateOutputConfig();
+        config.BuffIcons["test-buff"] = "Assets/Buffs/test-buff.png";
+        config.Outputs.Add(new OutputConfig
+        {
+            Id = "titleless-span",
+            Start = "01:00.000",
+            Resolve = "01:05.000",
+            Title = "",
+            Buffs = ["test-buff"],
+            Rules =
+            [
+                new OutputRuleConfig { Type = "literal", Text = "Resolve" }
+            ]
+        });
+
+        var result = _validator.Validate(config);
+
+        Assert.True(result.IsValid, string.Join(Environment.NewLine, result.Errors));
+    }
+
+    [Fact]
     public void MissingMapEntryFailsValidation()
     {
         var config = TestTimelineConfigFactory.CreateOutputConfig();
