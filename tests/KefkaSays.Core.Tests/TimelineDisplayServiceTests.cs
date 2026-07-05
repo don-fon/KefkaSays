@@ -5,12 +5,10 @@ namespace KefkaSays.Core.Tests;
 
 public sealed class TimelineDisplayServiceTests
 {
-    private readonly TimelineConfigLoader _loader = new();
-
     [Fact]
-    public async Task CastProgressAdvancesFromStartToResolve()
+    public void CastProgressAdvancesFromStartToResolve()
     {
-        var config = await LoadConfigAsync();
+        var config = TestTimelineConfigFactory.CreateTimelineDisplayConfig();
         var service = new TimelineDisplayService(config);
         var state = new FightState();
 
@@ -28,9 +26,9 @@ public sealed class TimelineDisplayServiceTests
     }
 
     [Fact]
-    public async Task RegionCanShowPreviousAndNextMechanicCardsTogether()
+    public void RegionCanShowPreviousAndNextMechanicCardsTogether()
     {
-        var config = await LoadConfigAsync();
+        var config = TestTimelineConfigFactory.CreateTimelineDisplayConfig();
         var service = new TimelineDisplayService(config);
         var state = new FightState();
 
@@ -48,9 +46,9 @@ public sealed class TimelineDisplayServiceTests
     }
 
     [Fact]
-    public async Task VisibleMechanicCardsExposeUpcomingCurrentAndPastPhases()
+    public void VisibleMechanicCardsExposeUpcomingCurrentAndPastPhases()
     {
-        var config = await LoadConfigAsync();
+        var config = TestTimelineConfigFactory.CreateTimelineDisplayConfig();
         var service = new TimelineDisplayService(config);
         var state = new FightState();
 
@@ -76,9 +74,9 @@ public sealed class TimelineDisplayServiceTests
     }
 
     [Fact]
-    public async Task ResolvedMechanicWithPendingEnabledInputRemainsCurrent()
+    public void ResolvedMechanicWithPendingEnabledInputRemainsCurrent()
     {
-        var config = await LoadConfigAsync();
+        var config = TestTimelineConfigFactory.CreateTimelineDisplayConfig();
         var service = new TimelineDisplayService(config);
         var state = new FightState();
         state.Accept(new AcceptedInput("chaos1-truth", "true", InputSide.Left, InputSource.Mouse, TimeSpan.FromSeconds(15)));
@@ -96,9 +94,9 @@ public sealed class TimelineDisplayServiceTests
     }
 
     [Fact]
-    public async Task LatePostResolveInputCompletionExtendsMechanicRetention()
+    public void LatePostResolveInputCompletionExtendsMechanicRetention()
     {
-        var config = await LoadConfigAsync();
+        var config = TestTimelineConfigFactory.CreateTimelineDisplayConfig();
         config = config with { Display = config.Display with { MaxCardsPerRegion = 3 } };
         var service = new TimelineDisplayService(config);
         var state = new FightState();
@@ -123,9 +121,9 @@ public sealed class TimelineDisplayServiceTests
     }
 
     [Fact]
-    public async Task CompletedInputRowsExposeSelectedSide()
+    public void CompletedInputRowsExposeSelectedSide()
     {
-        var config = await LoadConfigAsync();
+        var config = TestTimelineConfigFactory.CreateTimelineDisplayConfig();
         var service = new TimelineDisplayService(config);
         var state = new FightState();
         state.Accept(new AcceptedInput("chaos1-truth", "false", InputSide.Right, InputSource.Mouse, TimeSpan.Zero));
@@ -142,9 +140,9 @@ public sealed class TimelineDisplayServiceTests
     }
 
     [Fact]
-    public async Task VisibleMechanicCardsExposeConfiguredBuffIcons()
+    public void VisibleMechanicCardsExposeConfiguredBuffIcons()
     {
-        var config = await LoadConfigAsync();
+        var config = TestTimelineConfigFactory.CreateTimelineDisplayConfig();
         config.BuffIcons["acceleration-bomb"] = "Assets/Buffs/acceleration-bomb.png";
         config.Mechanics.Single(mechanic => mechanic.Id == "chaos-grand-cross-1").Buffs.Add("acceleration-bomb");
         var service = new TimelineDisplayService(config);
@@ -161,27 +159,5 @@ public sealed class TimelineDisplayServiceTests
             item => item.Id == "acceleration-bomb");
         Assert.Equal("acceleration-bomb", buff.Id);
         Assert.Equal("Assets/Buffs/acceleration-bomb.png", buff.IconPath);
-    }
-
-    private async Task<TimelineConfig> LoadConfigAsync()
-    {
-        return await _loader.LoadAsync(FindRepoFile("Config", "timeline.jsonc"));
-    }
-
-    private static string FindRepoFile(params string[] pathParts)
-    {
-        var directory = new DirectoryInfo(AppContext.BaseDirectory);
-        while (directory is not null)
-        {
-            var candidate = Path.Combine(new[] { directory.FullName }.Concat(pathParts).ToArray());
-            if (File.Exists(candidate))
-            {
-                return candidate;
-            }
-
-            directory = directory.Parent;
-        }
-
-        throw new FileNotFoundException($"Could not find {Path.Combine(pathParts)} from {AppContext.BaseDirectory}.");
     }
 }

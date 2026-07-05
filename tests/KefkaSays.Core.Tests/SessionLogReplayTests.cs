@@ -9,8 +9,8 @@ public sealed class SessionLogReplayTests
     [Fact]
     public async Task SessionWriterCreatesExpectedFilesAndRequiredFields()
     {
-        var configPath = FindRepoFile("Config", "timeline.jsonc");
         var sessionsRoot = CreateTestSessionsRoot();
+        var configPath = await CreateTestConfigFileAsync(sessionsRoot);
         await using var writer = await SessionLogWriter.CreateAsync(sessionsRoot, configPath);
         var accepted = new AcceptedInput("chaos1-truth", "true", InputSide.Left, InputSource.Keyboard, TimeSpan.FromSeconds(15));
 
@@ -39,8 +39,8 @@ public sealed class SessionLogReplayTests
     [Fact]
     public async Task ReplayReconstructsAcceptedInputsAndOutputsFromSnapshot()
     {
-        var configPath = FindRepoFile("Config", "timeline.jsonc");
         var sessionsRoot = CreateTestSessionsRoot();
+        var configPath = await CreateTestConfigFileAsync(sessionsRoot);
         string sessionDirectory;
         await using (var writer = await SessionLogWriter.CreateAsync(sessionsRoot, configPath))
         {
@@ -54,14 +54,14 @@ public sealed class SessionLogReplayTests
         var replay = await new SessionReplayService().ReplayAsync(sessionDirectory);
 
         Assert.Equal("true", replay.FinalState.Inputs["chaos1-truth"].Value);
-        Assert.Equal(["压缩水 / 叉形闪电 / 加速度炸弹", "雷出 · 闲静", "眼静"], replay.Outputs["output-0109"]);
+        Assert.Equal(["Mechanic", "Truth true", "First true"], replay.Outputs["output-0109"]);
     }
 
     [Fact]
     public async Task ReplayUsesConfigSnapshotAfterCurrentConfigChanges()
     {
-        var configPath = FindRepoFile("Config", "timeline.jsonc");
         var sessionsRoot = CreateTestSessionsRoot();
+        var configPath = await CreateTestConfigFileAsync(sessionsRoot);
         string sessionDirectory;
         await using (var writer = await SessionLogWriter.CreateAsync(sessionsRoot, configPath))
         {
@@ -71,7 +71,7 @@ public sealed class SessionLogReplayTests
 
         var snapshot = Path.Combine(sessionDirectory, "config.snapshot.jsonc");
         var snapshotText = await File.ReadAllTextAsync(snapshot);
-        await File.WriteAllTextAsync(snapshot, snapshotText.Replace("凯夫卡时间轴", "Snapshot Timeline"));
+        await File.WriteAllTextAsync(snapshot, snapshotText.Replace("Test Timeline", "Snapshot Timeline"));
 
         var replay = await new SessionReplayService().ReplayAsync(sessionDirectory);
 
@@ -85,23 +85,22 @@ public sealed class SessionLogReplayTests
         return root;
     }
 
+    private static async Task<string> CreateTestConfigFileAsync(string sessionsRoot)
+    {
+        var configPath = Path.Combine(sessionsRoot, "timeline.jsonc");
+        var json = JsonSerializer.Serialize(
+            TestTimelineConfigFactory.CreateOutputConfig(),
+            new JsonSerializerOptions { WriteIndented = true });
+        await File.WriteAllTextAsync(configPath, json);
+        return configPath;
+    }
+
     private static async Task<string[]> ReadAllLinesSharedAsync(string path)
     {
         using var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
         using var reader = new StreamReader(stream);
         var text = await reader.ReadToEndAsync();
         return text.Split(Environment.NewLine, StringSplitOptions.RemoveEmptyEntries);
-    }
-
-    private static string FindRepoFile(params string[] pathParts)
-    {
-        var candidate = Path.Combine(new[] { FindRepoDirectory() }.Concat(pathParts).ToArray());
-        if (!File.Exists(candidate))
-        {
-            throw new FileNotFoundException($"Could not find {candidate}.");
-        }
-
-        return candidate;
     }
 
     private static string FindRepoDirectory()

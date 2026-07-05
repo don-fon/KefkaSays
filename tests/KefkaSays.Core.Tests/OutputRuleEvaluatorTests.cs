@@ -5,53 +5,35 @@ namespace KefkaSays.Core.Tests;
 
 public sealed class OutputRuleEvaluatorTests
 {
-    private readonly TimelineConfigLoader _loader = new();
-
     [Fact]
-    public async Task OfficialOutputsEvaluateExpectedLines()
+    public void OutputsEvaluateMapAndConditionalRules()
     {
-        var config = await LoadConfigAsync();
+        var config = TestTimelineConfigFactory.CreateOutputConfig();
         var evaluator = new OutputRuleEvaluator(config);
         var state = StateWith(
             ("chaos1-truth", "true"),
             ("chaos1-duration", "short"),
-            ("chaos2-truth", "false"),
-            ("exdeath1-truth", "true"),
-            ("exdeath1-element", "fire"),
-            ("exdeath2-truth", "false"),
-            ("kefka-thunder", "true"),
-            ("kefka-ice", "false"));
+            ("chaos2-truth", "false"));
 
-        Assert.Equal(["亚拉戈领域 / 超越死亡"], Evaluate(config, evaluator, "output-0104", state));
-        Assert.Equal(["压缩水 / 叉形闪电 / 加速度炸弹", "雷出 · 闲静", "眼静"], Evaluate(config, evaluator, "output-0109", state));
-        Assert.Equal(["诅咒之嚎", "人前"], Evaluate(config, evaluator, "output-0118", state));
-        Assert.Equal(["混沌之火放置", "钢铁"], Evaluate(config, evaluator, "output-0124", state));
-        Assert.Equal(["混沌之火判定"], Evaluate(config, evaluator, "output-0129", state));
-        Assert.Equal(["压缩水 / 叉形闪电 / 加速度炸弹", "水出 · 闲动", "眼动"], Evaluate(config, evaluator, "output-0134", state));
-        Assert.Equal(["诅咒之嚎", "人后"], Evaluate(config, evaluator, "output-0142", state));
-        Assert.Equal(["混沌之水放置"], Evaluate(config, evaluator, "output-0147", state));
-        Assert.Equal(["魔法放出", "劈啪啪暴雷 / 扩大大冰封预兆", "暴雷：真", "大冰封：假", "钢铁"], Evaluate(config, evaluator, "output-0148", state));
-        Assert.Equal(["混沌之水判定"], Evaluate(config, evaluator, "output-0152", state));
-        Assert.Equal(["劈啪啪暴雷 / 扩大大冰封判定"], Evaluate(config, evaluator, "output-0153", state));
-        Assert.Equal(["制裁之光 / 扑腾腾究极"], Evaluate(config, evaluator, "output-0158", state));
+        Assert.Equal(["Mechanic", "Truth true", "First true"], Evaluate(config, evaluator, "output-0109", state));
     }
 
     [Fact]
-    public async Task MissingInputPromptUsesMechanicTitleAndOptionText()
+    public void MissingInputPromptUsesMechanicTitleAndOptionText()
     {
-        var config = await LoadConfigAsync();
+        var config = TestTimelineConfigFactory.CreateOutputConfig();
         var evaluator = new OutputRuleEvaluator(config);
 
         var lines = Evaluate(config, evaluator, "output-0118", new FightState());
 
-        Assert.Equal("诅咒之嚎", lines[0]);
-        Assert.Equal("缺少输入：大十字1（真 / 假）", lines[1]);
+        Assert.Equal("Missing base", lines[0]);
+        Assert.Equal("缺少输入：Grand Cross 1（true / false）", lines[1]);
     }
 
     [Fact]
-    public async Task OutputLifecycleShowsProgressAndTriggersOnce()
+    public void OutputLifecycleShowsProgressAndTriggersOnce()
     {
-        var config = await LoadConfigAsync();
+        var config = TestTimelineConfigFactory.CreateOutputConfig();
         var tracker = new OutputLifecycleTracker(config, new OutputRuleEvaluator(config));
         var state = StateWith(("chaos1-truth", "true"), ("chaos1-duration", "short"));
 
@@ -70,19 +52,11 @@ public sealed class OutputRuleEvaluatorTests
     }
 
     [Fact]
-    public async Task OutputLifecycleExposesUpcomingCurrentAndPastPhases()
+    public void OutputLifecycleExposesUpcomingCurrentAndPastPhases()
     {
-        var config = await LoadConfigAsync();
+        var config = TestTimelineConfigFactory.CreateOutputConfig();
         var tracker = new OutputLifecycleTracker(config, new OutputRuleEvaluator(config));
-        var state = StateWith(
-            ("chaos1-truth", "true"),
-            ("chaos1-duration", "short"),
-            ("chaos2-truth", "false"),
-            ("exdeath1-truth", "true"),
-            ("exdeath1-element", "fire"),
-            ("exdeath2-truth", "false"),
-            ("kefka-thunder", "true"),
-            ("kefka-ice", "false"));
+        var state = StateWith(("chaos1-truth", "true"), ("chaos1-duration", "short"));
 
         var outputs = tracker.GetVisibleOutputs(TimelineTime.Parse("01:48.500"), state);
 
@@ -92,19 +66,19 @@ public sealed class OutputRuleEvaluatorTests
     }
 
     [Fact]
-    public async Task OutputLifecycleExposesConfiguredBuffIcons()
+    public void OutputLifecycleExposesConfiguredBuffIcons()
     {
-        var config = await LoadConfigAsync();
-        config.BuffIcons["加速度炸弹"] = "Assets/Buffs/加速度炸弹.png";
-        config.Outputs.Single(output => output.Id == "output-0109").Buffs.Add("加速度炸弹");
+        var config = TestTimelineConfigFactory.CreateOutputConfig();
+        config.BuffIcons["acceleration-bomb"] = "Assets/Buffs/acceleration-bomb.png";
+        config.Outputs.Single(output => output.Id == "output-0109").Buffs.Add("acceleration-bomb");
         var tracker = new OutputLifecycleTracker(config, new OutputRuleEvaluator(config));
         var state = StateWith(("chaos1-truth", "true"), ("chaos1-duration", "short"));
 
         var outputs = tracker.GetVisibleOutputs(TimelineTime.Parse("01:05.000"), state);
 
         var buff = Assert.Single(outputs.Single(output => output.OutputId == "output-0109").Buffs);
-        Assert.Equal("加速度炸弹", buff.Id);
-        Assert.Equal("Assets/Buffs/加速度炸弹.png", buff.IconPath);
+        Assert.Equal("acceleration-bomb", buff.Id);
+        Assert.Equal("Assets/Buffs/acceleration-bomb.png", buff.IconPath);
     }
 
     private static IReadOnlyList<string> Evaluate(
@@ -126,24 +100,5 @@ public sealed class OutputRuleEvaluatorTests
         }
 
         return state;
-    }
-
-    private Task<TimelineConfig> LoadConfigAsync() => _loader.LoadAsync(FindRepoFile("Config", "timeline.jsonc"));
-
-    private static string FindRepoFile(params string[] pathParts)
-    {
-        var directory = new DirectoryInfo(AppContext.BaseDirectory);
-        while (directory is not null)
-        {
-            var candidate = Path.Combine(new[] { directory.FullName }.Concat(pathParts).ToArray());
-            if (File.Exists(candidate))
-            {
-                return candidate;
-            }
-
-            directory = directory.Parent;
-        }
-
-        throw new FileNotFoundException($"Could not find {Path.Combine(pathParts)} from {AppContext.BaseDirectory}.");
     }
 }

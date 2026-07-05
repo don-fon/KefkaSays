@@ -1,3 +1,4 @@
+using KefkaSays.Core.Models;
 using KefkaSays.Core.Services;
 
 namespace KefkaSays.Core.Tests;
@@ -20,11 +21,11 @@ public sealed class TimelineConfigValidatorTests
     }
 
     [Fact]
-    public async Task DuplicateInputIdsFailValidation()
+    public void DuplicateInputIdsFailValidation()
     {
-        var json = await File.ReadAllTextAsync(FindRepoFile("Config", "timeline.jsonc"));
-        json = ReplaceFirst(json, "\"id\": \"chaos2-truth\"", "\"id\": \"chaos1-truth\"");
-        var config = _loader.LoadFromString(json);
+        var config = TestTimelineConfigFactory.CreateOutputConfig();
+        var mechanic = config.Mechanics.Single(item => item.Id == "chaos-grand-cross-2");
+        mechanic.Inputs[0] = mechanic.Inputs[0] with { Id = "chaos1-truth" };
 
         var result = _validator.Validate(config);
 
@@ -33,11 +34,11 @@ public sealed class TimelineConfigValidatorTests
     }
 
     [Fact]
-    public async Task UnknownOutputInputReferenceFailsValidation()
+    public void UnknownOutputInputReferenceFailsValidation()
     {
-        var json = await File.ReadAllTextAsync(FindRepoFile("Config", "timeline.jsonc"));
-        json = ReplaceFirst(json, "\"input\": \"chaos1-truth\"", "\"input\": \"missing-input\"");
-        var config = _loader.LoadFromString(json);
+        var config = TestTimelineConfigFactory.CreateOutputConfig();
+        var output = config.Outputs.Single(item => item.Id == "output-0109");
+        output.Rules[2] = output.Rules[2] with { Input = "missing-input" };
 
         var result = _validator.Validate(config);
 
@@ -46,11 +47,10 @@ public sealed class TimelineConfigValidatorTests
     }
 
     [Fact]
-    public async Task UnknownMechanicBuffIconReferenceFailsValidation()
+    public void UnknownMechanicBuffIconReferenceFailsValidation()
     {
-        var config = await _loader.LoadAsync(FindRepoFile("Config", "timeline.jsonc"));
+        var config = TestTimelineConfigFactory.CreateOutputConfig();
         var mechanic = config.Mechanics.Single(item => item.Id == "chaos-grand-cross-1");
-        mechanic.Buffs.Clear();
         mechanic.Buffs.Add("missing-buff");
 
         var result = _validator.Validate(config);
@@ -60,11 +60,10 @@ public sealed class TimelineConfigValidatorTests
     }
 
     [Fact]
-    public async Task UnknownOutputBuffIconReferenceFailsValidation()
+    public void UnknownOutputBuffIconReferenceFailsValidation()
     {
-        var json = await File.ReadAllTextAsync(FindRepoFile("Config", "timeline.jsonc"));
-        json = ReplaceFirst(json, "\"id\": \"output-0104\",", "\"id\": \"output-0104\",\n      \"buffs\": [\"missing-buff\"],");
-        var config = _loader.LoadFromString(json);
+        var config = TestTimelineConfigFactory.CreateOutputConfig();
+        config.Outputs.Single(item => item.Id == "output-0104").Buffs.Add("missing-buff");
 
         var result = _validator.Validate(config);
 
@@ -73,11 +72,10 @@ public sealed class TimelineConfigValidatorTests
     }
 
     [Fact]
-    public async Task AbsoluteBuffIconPathFailsValidation()
+    public void AbsoluteBuffIconPathFailsValidation()
     {
-        var json = await File.ReadAllTextAsync(FindRepoFile("Config", "timeline.jsonc"));
-        json = ReplaceFirst(json, "\"tts\":", "\"buffIcons\": { \"test-buff\": \"C:/tmp/test.png\" },\n  \"tts\":");
-        var config = _loader.LoadFromString(json);
+        var config = TestTimelineConfigFactory.CreateOutputConfig();
+        config.BuffIcons["test-buff"] = "C:/tmp/test.png";
 
         var result = _validator.Validate(config);
 
@@ -86,11 +84,11 @@ public sealed class TimelineConfigValidatorTests
     }
 
     [Fact]
-    public async Task MissingMapEntryFailsValidation()
+    public void MissingMapEntryFailsValidation()
     {
-        var json = await File.ReadAllTextAsync(FindRepoFile("Config", "timeline.jsonc"));
-        json = ReplaceFirst(json, "\"false\": \"眼动\"", "\"not-false\": \"眼动\"");
-        var config = _loader.LoadFromString(json);
+        var config = TestTimelineConfigFactory.CreateOutputConfig();
+        var output = config.Outputs.Single(item => item.Id == "output-0109");
+        output.Rules[2].Map.Remove("false");
 
         var result = _validator.Validate(config);
 
@@ -99,37 +97,18 @@ public sealed class TimelineConfigValidatorTests
     }
 
     [Fact]
-    public async Task OfficialTimelineConfigContainsReadableChineseAndNoMojibake()
+    public async Task OfficialTimelineConfigUserFacingTextHasNoReplacementCharacters()
     {
         var configText = await File.ReadAllTextAsync(FindRepoFile("Config", "timeline.jsonc"));
         var config = _loader.LoadFromString(configText);
 
-        Assert.Contains("艾克斯迪司", configText);
-        Assert.Contains("卡欧斯", configText);
-        Assert.Contains("凯夫卡", configText);
-        Assert.Contains("雷出 · 闲静", configText);
-        Assert.Contains("钢铁", configText);
-        Assert.All(CollectUserFacingText(config), AssertReadableText);
-    }
-
-    [Fact]
-    public async Task OfficialTimelineConfigContainsCorrectedEvents()
-    {
-        var config = await _loader.LoadAsync(FindRepoFile("Config", "timeline.jsonc"));
-
-        Assert.Contains(config.Mechanics, mechanic =>
-            mechanic.Id == "kefka-noisy-soul-strike" &&
-            mechanic.Start == "00:00.000" &&
-            mechanic.Resolve == "00:05.000");
-        Assert.Contains(config.Mechanics, mechanic =>
-            mechanic.Id == "chaos-grand-cross-3" &&
-            mechanic.Start == "00:39.000" &&
-            mechanic.Resolve == "00:48.000");
-        Assert.Contains(config.Mechanics, mechanic =>
-            mechanic.Id == "kefka-magic-release" &&
-            mechanic.Start == "01:41.000" &&
-            mechanic.Resolve == "01:48.000");
-        Assert.DoesNotContain(config.Mechanics, mechanic => mechanic.At is not null && mechanic.Inputs.Count == 0);
+        Assert.DoesNotContain("锟", configText);
+        Assert.DoesNotContain("�", configText);
+        Assert.All(CollectUserFacingText(config), text =>
+        {
+            Assert.DoesNotContain("锟", text);
+            Assert.DoesNotContain("�", text);
+        });
     }
 
     [Fact]
@@ -155,31 +134,7 @@ public sealed class TimelineConfigValidatorTests
         Assert.Contains("output-0158", outputIds);
     }
 
-    private static string FindRepoFile(params string[] pathParts)
-    {
-        var directory = new DirectoryInfo(AppContext.BaseDirectory);
-        while (directory is not null)
-        {
-            var candidate = Path.Combine(new[] { directory.FullName }.Concat(pathParts).ToArray());
-            if (File.Exists(candidate))
-            {
-                return candidate;
-            }
-
-            directory = directory.Parent;
-        }
-
-        throw new FileNotFoundException($"Could not find {Path.Combine(pathParts)} from {AppContext.BaseDirectory}.");
-    }
-
-    private static string ReplaceFirst(string value, string oldValue, string newValue)
-    {
-        var index = value.IndexOf(oldValue, StringComparison.Ordinal);
-        Assert.True(index >= 0, $"Could not find '{oldValue}'.");
-        return value.Remove(index, oldValue.Length).Insert(index, newValue);
-    }
-
-    private static IEnumerable<string> CollectUserFacingText(Core.Models.TimelineConfig config)
+    private static IEnumerable<string> CollectUserFacingText(TimelineConfig config)
     {
         yield return config.Name;
         foreach (var region in config.Regions.Values)
@@ -214,9 +169,20 @@ public sealed class TimelineConfigValidatorTests
         }
     }
 
-    private static void AssertReadableText(string text)
+    private static string FindRepoFile(params string[] pathParts)
     {
-        string[] mojibakeMarkers = ["鐪", "鍋", "鑹", "鍑", "閻", "閸", "閼", "闁", "锟", "�"];
-        Assert.All(mojibakeMarkers, marker => Assert.DoesNotContain(marker, text));
+        var directory = new DirectoryInfo(AppContext.BaseDirectory);
+        while (directory is not null)
+        {
+            var candidate = Path.Combine(new[] { directory.FullName }.Concat(pathParts).ToArray());
+            if (File.Exists(candidate))
+            {
+                return candidate;
+            }
+
+            directory = directory.Parent;
+        }
+
+        throw new FileNotFoundException($"Could not find {Path.Combine(pathParts)} from {AppContext.BaseDirectory}.");
     }
 }

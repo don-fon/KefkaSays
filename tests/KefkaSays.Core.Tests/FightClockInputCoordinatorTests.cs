@@ -5,8 +5,6 @@ namespace KefkaSays.Core.Tests;
 
 public sealed class FightClockInputCoordinatorTests
 {
-    private readonly TimelineConfigLoader _loader = new();
-
     [Fact]
     public async Task ClockStartsFrozenAtInitialTime()
     {
@@ -152,14 +150,11 @@ public sealed class FightClockInputCoordinatorTests
 
     private async Task<(FightClock Clock, InputCoordinator Coordinator, ManualMonotonicClock ManualTime)> CreateCoordinatorAsync()
     {
-        var config = await _loader.LoadAsync(FindRepoFile("Config", "timeline.jsonc"));
-        var manualTime = new ManualMonotonicClock();
-        var clock = new FightClock(
-            manualTime,
-            TimelineTime.Parse(config.Clock.InitialTime),
-            config.Sync.CorrectionSpeedPerSecond);
-        var coordinator = new InputCoordinator(config, clock, new TimelineSynchronizer(config));
-        return (clock, coordinator, manualTime);
+        var result = CreateCoordinator(CreateConfig(
+            Input("chaos1-truth", 1, "00:10.000", earlyEnableSeconds: 5),
+            Input("exdeath1-truth", 2, "00:15.000", earlyEnableSeconds: 5),
+            Input("exdeath1-element", 3, "00:15.000", earlyEnableSeconds: 5)));
+        return await Task.FromResult(result);
     }
 
     private static (FightClock Clock, InputCoordinator Coordinator, ManualMonotonicClock ManualTime) CreateCoordinator(TimelineConfig config)
@@ -233,20 +228,4 @@ public sealed class FightClockInputCoordinatorTests
         };
     }
 
-    private static string FindRepoFile(params string[] pathParts)
-    {
-        var directory = new DirectoryInfo(AppContext.BaseDirectory);
-        while (directory is not null)
-        {
-            var candidate = Path.Combine(new[] { directory.FullName }.Concat(pathParts).ToArray());
-            if (File.Exists(candidate))
-            {
-                return candidate;
-            }
-
-            directory = directory.Parent;
-        }
-
-        throw new FileNotFoundException($"Could not find {Path.Combine(pathParts)} from {AppContext.BaseDirectory}.");
-    }
 }

@@ -23,8 +23,8 @@ public sealed class MechanicRegionViewModelTests
 
             Assert.True(chaos.HasActiveInput);
             Assert.False(exdeath.HasActiveInput);
-            Assert.Equal("真", activeInput.LeftButtonText);
-            Assert.Equal("假", activeInput.RightButtonText);
+            Assert.Equal("true", activeInput.LeftButtonText);
+            Assert.Equal("false", activeInput.RightButtonText);
             Assert.True(activeInput.SubmitLeftCommand.CanExecute(null));
             Assert.DoesNotContain(
                 exdeath.Cards.SelectMany(card => card.Inputs),
@@ -195,8 +195,7 @@ public sealed class MechanicRegionViewModelTests
     private static async Task<(TimelineConfig Config, InputSubmissionService Service, SessionLogWriter Writer, ManualMonotonicClock ManualClock)> CreateServicesWithManualClockAsync(
         TimeSpan? logicalTime = null)
     {
-        var configPath = FindRepoFile("Config", "timeline.jsonc");
-        var config = await new TimelineConfigLoader().LoadAsync(configPath);
+        var config = TestTimelineConfigFactory.CreateTimelineDisplayConfig();
         var manualClock = new ManualMonotonicClock();
         var clock = new FightClock(manualClock, TimelineTime.Parse(config.Clock.InitialTime), config.Sync.CorrectionSpeedPerSecond);
         if (logicalTime is not null)
@@ -206,7 +205,10 @@ public sealed class MechanicRegionViewModelTests
         }
 
         var coordinator = new InputCoordinator(config, clock, new TimelineSynchronizer(config));
-        var writer = await SessionLogWriter.CreateAsync(CreateTestSessionsRoot(), configPath);
+        var sessionsRoot = CreateTestSessionsRoot();
+        var configPath = Path.Combine(sessionsRoot, "timeline.jsonc");
+        await File.WriteAllTextAsync(configPath, "{}");
+        var writer = await SessionLogWriter.CreateAsync(sessionsRoot, configPath);
         return (config, new InputSubmissionService(coordinator, clock, writer), writer, manualClock);
     }
 
@@ -215,17 +217,6 @@ public sealed class MechanicRegionViewModelTests
         var root = Path.Combine(FindRepoDirectory(), "Logs", "TestSessions", Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(root);
         return root;
-    }
-
-    private static string FindRepoFile(params string[] pathParts)
-    {
-        var candidate = Path.Combine(new[] { FindRepoDirectory() }.Concat(pathParts).ToArray());
-        if (!File.Exists(candidate))
-        {
-            throw new FileNotFoundException($"Could not find {candidate}.");
-        }
-
-        return candidate;
     }
 
     private static string FindRepoDirectory()
