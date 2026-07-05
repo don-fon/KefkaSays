@@ -46,15 +46,15 @@
                                         </ItemsControl.ItemsPanel>
                                         <ItemsControl.ItemTemplate>
                                             <DataTemplate>
-                                                <Border Width="18"
-                                                        Height="18"
-                                                        Margin="2,0,0,0"
+                                                <Border Width="26"
+                                                        Height="26"
+                                                        Margin="3,0,0,0"
                                                         BorderBrush="#667890AA"
                                                         BorderThickness="1"
                                                         CornerRadius="2">
                                                     <Image Source="{Binding IconPath}"
-                                                           Width="16"
-                                                           Height="16"
+                                                           Width="24"
+                                                           Height="24"
                                                            Stretch="Uniform"
                                                            SnapsToDevicePixels="True" />
                                                 </Border>
