@@ -146,6 +146,87 @@ public sealed class FightClockInputCoordinatorTests
     }
 
     [Fact]
+    public void MissingMechanicStartInputHoldsClockAfterMechanicResolve()
+    {
+        var (clock, coordinator, manualTime) = CreateCoordinator(CreateConfig(
+            Mechanic(
+                "starter",
+                "00:10.000",
+                "00:15.000",
+                Input("first", 1, "00:10.000", earlyEnableSeconds: 5)),
+            Mechanic(
+                "start-opened",
+                "00:20.000",
+                "00:30.000",
+                Input("second", 2, "00:20.000"))));
+
+        coordinator.SubmitInput(InputSide.Left, InputSource.Keyboard);
+        manualTime.Advance(TimeSpan.FromSeconds(16));
+        coordinator.DelayClockForMissingCurrentInput();
+        var held = clock.LogicalTime;
+
+        manualTime.Advance(TimeSpan.FromSeconds(5));
+
+        Assert.Equal(held, clock.LogicalTime);
+    }
+
+    [Fact]
+    public void HeldClockResumesAfterMissingInputIsSubmitted()
+    {
+        var (clock, coordinator, manualTime) = CreateCoordinator(CreateConfig(
+            Mechanic(
+                "starter",
+                "00:10.000",
+                "00:15.000",
+                Input("first", 1, "00:10.000", earlyEnableSeconds: 5)),
+            Mechanic(
+                "start-opened",
+                "00:20.000",
+                "00:30.000",
+                Input("second", 2, "00:20.000"))));
+
+        coordinator.SubmitInput(InputSide.Left, InputSource.Keyboard);
+        manualTime.Advance(TimeSpan.FromSeconds(16));
+        coordinator.DelayClockForMissingCurrentInput();
+        var held = clock.LogicalTime;
+
+        coordinator.SubmitInput(InputSide.Left, InputSource.Mouse);
+        manualTime.Advance(TimeSpan.FromSeconds(1));
+
+        Assert.True(clock.LogicalTime > held);
+    }
+
+    [Fact]
+    public void MissingPostStartInputHoldsClockAfterConfiguredDelayWindow()
+    {
+        var (clock, coordinator, manualTime) = CreateCoordinator(CreateConfig(
+            Mechanic(
+                "starter",
+                "00:10.000",
+                "00:15.000",
+                Input("first", 1, "00:10.000", earlyEnableSeconds: 5)),
+            Mechanic(
+                "post-start",
+                "00:20.000",
+                "00:30.000",
+                Input("second", 2, "00:30.000"))));
+
+        coordinator.SubmitInput(InputSide.Left, InputSource.Keyboard);
+        manualTime.Advance(TimeSpan.FromSeconds(20));
+        coordinator.DelayClockForMissingCurrentInput();
+        var beforeDelayEnd = clock.LogicalTime;
+        manualTime.Advance(TimeSpan.FromSeconds(1));
+        Assert.True(clock.LogicalTime > beforeDelayEnd);
+
+        manualTime.Advance(TimeSpan.FromSeconds(5));
+        coordinator.DelayClockForMissingCurrentInput();
+        var held = clock.LogicalTime;
+        manualTime.Advance(TimeSpan.FromSeconds(1));
+
+        Assert.Equal(held, clock.LogicalTime);
+    }
+
+    [Fact]
     public async Task SameEnableAtUsesEarliestOrderOnlyForSyncAnchor()
     {
         var (_, coordinator, manualTime) = await CreateCoordinatorAsync();

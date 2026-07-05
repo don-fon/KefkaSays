@@ -68,6 +68,8 @@ public partial class App : Application
         _refreshTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(config.Clock.RefreshIntervalMs) };
         _refreshTimer.Tick += async (_, _) =>
         {
+            coordinator.DelayClockForMissingCurrentInput();
+
             var reset = autoReset.Evaluate(clock.LogicalTime, clock.State, _inputSubmissionService.State);
             if (reset.ShouldReset)
             {

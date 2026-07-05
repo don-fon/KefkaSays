@@ -43,6 +43,12 @@ public sealed class TimelineSynchronizer
         return clamped;
     }
 
+    public bool IsInputOverdue(InputConfig input, TimeSpan observedLogicalTime)
+    {
+        return _syncWindows.TryGetValue(input.Id, out var syncWindow) &&
+            observedLogicalTime > syncWindow.LatestExpected;
+    }
+
     public void Reset()
     {
         _totalCorrection = TimeSpan.Zero;

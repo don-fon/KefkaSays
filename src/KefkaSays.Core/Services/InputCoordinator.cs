@@ -68,7 +68,33 @@ public sealed class InputCoordinator
             }
         }
 
+        _clock.ReleaseHold();
         return InputSubmissionResult.AcceptedResult(accepted, correction);
+    }
+
+    public void DelayClockForMissingCurrentInput()
+    {
+        if (_clock.State != ClockState.Running)
+        {
+            return;
+        }
+
+        var input = CurrentInput;
+        if (input is null)
+        {
+            _clock.ReleaseHold();
+            return;
+        }
+
+        var logicalTime = _clock.LogicalTime;
+        if (_synchronizer.IsInputOverdue(input, logicalTime))
+        {
+            _clock.HoldAt(logicalTime);
+        }
+        else
+        {
+            _clock.ReleaseHold();
+        }
     }
 
     public void Reset()

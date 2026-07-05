@@ -19,6 +19,8 @@ public interface IFightClock
     void Start();
     void Reset();
     void ScheduleCorrection(TimeSpan correction);
+    void HoldAt(TimeSpan logicalTime);
+    void ReleaseHold();
 }
 
 public sealed class FightClock : IFightClock
@@ -31,6 +33,7 @@ public sealed class FightClock : IFightClock
     private TimeSpan _appliedCorrection;
     private TimeSpan _pendingCorrection;
     private TimeSpan _lastCorrectionSample;
+    private TimeSpan? _heldLogicalTime;
 
     public FightClock(IMonotonicClock monotonicClock, TimeSpan initialTime, double correctionSpeedPerSecond)
     {
@@ -52,6 +55,12 @@ public sealed class FightClock : IFightClock
             var logical = State == ClockState.Running
                 ? _initialTime + (_monotonicClock.Elapsed - _startedAt) + _appliedCorrection
                 : _initialTime;
+
+            if (_heldLogicalTime is { } held)
+            {
+                _lastObservedLogicalTime = held;
+                return held;
+            }
 
             if (logical < _lastObservedLogicalTime)
             {
@@ -83,6 +92,7 @@ public sealed class FightClock : IFightClock
         _appliedCorrection = default;
         _pendingCorrection = default;
         _lastCorrectionSample = _monotonicClock.Elapsed;
+        _heldLogicalTime = null;
     }
 
     public void ScheduleCorrection(TimeSpan correction)
@@ -96,9 +106,37 @@ public sealed class FightClock : IFightClock
         _pendingCorrection += correction;
     }
 
+    public void HoldAt(TimeSpan logicalTime)
+    {
+        if (State != ClockState.Running)
+        {
+            return;
+        }
+
+        ApplySmoothCorrection();
+        _heldLogicalTime = logicalTime > _lastObservedLogicalTime
+            ? logicalTime
+            : _lastObservedLogicalTime;
+        _lastObservedLogicalTime = _heldLogicalTime.Value;
+    }
+
+    public void ReleaseHold()
+    {
+        if (_heldLogicalTime is not { } held)
+        {
+            return;
+        }
+
+        var now = _monotonicClock.Elapsed;
+        _startedAt = now + _initialTime + _appliedCorrection - held;
+        _lastObservedLogicalTime = held;
+        _lastCorrectionSample = now;
+        _heldLogicalTime = null;
+    }
+
     private void ApplySmoothCorrection()
     {
-        if (State != ClockState.Running || _pendingCorrection == TimeSpan.Zero)
+        if (State != ClockState.Running || _pendingCorrection == TimeSpan.Zero || _heldLogicalTime is not null)
         {
             _lastCorrectionSample = _monotonicClock.Elapsed;
             return;
