@@ -352,10 +352,10 @@
           "type": "comboMap",
           "inputs": ["kefka-thunder", "kefka-ice"],
           "map": {
-            "true|true": "真雷 + 真冰",
-            "true|false": "真雷 + 假冰",
-            "false|true": "假雷 + 真冰",
-            "false|false": "假雷 + 假冰"
+            "true|true": "真真=不吃；真假=扇形；假真=直条；假假=全吃",
+            "true|false": "真真=扇形；真假=不吃；假真=全吃；假假=直条",
+            "false|true": "真真=直条；真假=全吃；假真=不吃；假假=扇形",
+            "false|false": "真真=全吃；真假=直条；假真=扇形；假假=不吃"
           }
         }
       ]
