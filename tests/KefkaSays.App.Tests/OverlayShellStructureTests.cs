@@ -49,6 +49,8 @@ public sealed class OverlayShellStructureTests
         Assert.Contains("Panel.ZIndex=\"10\"", shellXaml);
         Assert.Contains("HorizontalAlignment=\"Right\"", shellXaml);
         Assert.Contains("VerticalAlignment=\"Top\"", shellXaml);
+        Assert.Contains("Margin=\"0,2,22,0\"", shellXaml);
+        Assert.Contains("Margin=\"0,2,2,0\"", shellXaml);
     }
 
     [Fact]
@@ -64,6 +66,8 @@ public sealed class OverlayShellStructureTests
         Assert.Contains("WindowState = WindowState.Minimized;", shellCode);
         Assert.Contains("x:Key=\"OverlayCloseButtonStyle\"", stylesXaml);
         Assert.Contains("x:Key=\"OverlayMinimizeButtonStyle\"", stylesXaml);
+        Assert.Equal(2, CountOccurrences(stylesXaml, "<Setter Property=\"Width\" Value=\"18\" />"));
+        Assert.Equal(2, CountOccurrences(stylesXaml, "<Setter Property=\"Height\" Value=\"18\" />"));
     }
 
     [Fact]
