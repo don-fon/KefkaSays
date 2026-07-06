@@ -1,4 +1,5 @@
 using KefkaSays.App.ViewModels;
+using System.Windows;
 
 namespace KefkaSays.App.Views;
 
@@ -15,5 +16,10 @@ public partial class OverlayShellWindow
         ChaosHost.Content = new MechanicRegionControl(chaos);
         KefkaHost.Content = new MechanicRegionControl(kefka);
         OutputHost.Content = new OutputRegionControl(output);
+    }
+
+    private void CloseButtonClick(object sender, RoutedEventArgs e)
+    {
+        Application.Current.Shutdown();
     }
 }

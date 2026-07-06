@@ -16,6 +16,9 @@ public sealed class OverlayShellStructureTests
         Assert.Contains("ChaosHost", shellXaml);
         Assert.Contains("KefkaHost", shellXaml);
         Assert.Contains("OutputHost", shellXaml);
+        Assert.Contains("x:Name=\"CloseButton\"", shellXaml);
+        Assert.Contains("Click=\"CloseButtonClick\"", shellXaml);
+        Assert.Contains("Style=\"{StaticResource OverlayCloseButtonStyle}\"", shellXaml);
         Assert.Contains("new OverlayShellWindow", appStartup);
         Assert.DoesNotContain("new ExdeathWindow", appStartup);
         Assert.DoesNotContain("new ChaosWindow", appStartup);
@@ -40,6 +43,21 @@ public sealed class OverlayShellStructureTests
         Assert.Contains("x:Name=\"ChaosHost\" Grid.Row=\"0\" Grid.Column=\"1\"", shellXaml);
         Assert.Contains("x:Name=\"KefkaHost\" Grid.Row=\"1\" Grid.Column=\"0\"", shellXaml);
         Assert.Contains("x:Name=\"OutputHost\" Grid.Row=\"1\" Grid.Column=\"1\"", shellXaml);
+        Assert.Contains("Panel.ZIndex=\"10\"", shellXaml);
+        Assert.Contains("HorizontalAlignment=\"Right\"", shellXaml);
+        Assert.Contains("VerticalAlignment=\"Top\"", shellXaml);
+    }
+
+    [Fact]
+    public void OverlayShellCloseButtonUsesApplicationShutdown()
+    {
+        var repo = FindRepoDirectory();
+        var shellCode = File.ReadAllText(Path.Combine(repo, "src", "KefkaSays.App", "Views", "OverlayShellWindow.xaml.cs"));
+        var stylesXaml = File.ReadAllText(Path.Combine(repo, "src", "KefkaSays.App", "Themes", "OverlayStyles.xaml"));
+
+        Assert.Contains("private void CloseButtonClick(object sender, RoutedEventArgs e)", shellCode);
+        Assert.Contains("Application.Current.Shutdown();", shellCode);
+        Assert.Contains("x:Key=\"OverlayCloseButtonStyle\"", stylesXaml);
     }
 
     [Fact]
