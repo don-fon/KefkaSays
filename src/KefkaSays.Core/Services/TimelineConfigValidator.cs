@@ -53,6 +53,9 @@ public sealed class TimelineConfigValidator
 
         Require(config.Clock.StartMode == "FirstValidInput", "clock.startMode must be FirstValidInput.", errors);
         Require(config.Clock.RefreshIntervalMs > 0, "clock.refreshIntervalMs must be positive.", errors);
+        Require(config.Display.MechanicShowBeforeSeconds >= 0, "display.mechanicShowBeforeSeconds cannot be negative.", errors);
+        Require(config.Display.MechanicKeepAfterSeconds >= 0, "display.mechanicKeepAfterSeconds cannot be negative.", errors);
+        Require(config.Display.MechanicIdleKeepAfterSeconds >= 0, "display.mechanicIdleKeepAfterSeconds cannot be negative.", errors);
         Require(config.Display.OutputShowBeforeSeconds >= 0, "display.outputShowBeforeSeconds cannot be negative.", errors);
         Require(config.Display.OutputKeepAfterSeconds >= 0, "display.outputKeepAfterSeconds cannot be negative.", errors);
         Require(config.Display.MaxCardsPerRegion > 0, "display.maxCardsPerRegion must be positive.", errors);

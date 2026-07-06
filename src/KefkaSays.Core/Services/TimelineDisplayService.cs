@@ -19,11 +19,12 @@ public sealed class TimelineDisplayService
     {
         var showBefore = TimeSpan.FromSeconds(_config.Display.MechanicShowBeforeSeconds);
         var keepAfter = TimeSpan.FromSeconds(_config.Display.MechanicKeepAfterSeconds);
+        var idleKeepAfter = TimeSpan.FromSeconds(_config.Display.MechanicIdleKeepAfterSeconds);
         var activeInputId = activeInput?.Id;
 
         return _config.Mechanics
             .Where(mechanic => string.Equals(mechanic.Region, region, StringComparison.OrdinalIgnoreCase))
-            .Select(mechanic => CreateVisibleCard(mechanic, logicalTime, state, activeInputId, showBefore, keepAfter))
+            .Select(mechanic => CreateVisibleCard(mechanic, logicalTime, state, activeInputId, showBefore, keepAfter, idleKeepAfter))
             .Where(card => card is not null)
             .Select(card => card!)
             .OrderByDescending(card => card.IsActive)
@@ -41,13 +42,14 @@ public sealed class TimelineDisplayService
         FightState state,
         string? activeInputId,
         TimeSpan showBefore,
-        TimeSpan keepAfter)
+        TimeSpan keepAfter,
+        TimeSpan idleKeepAfter)
     {
         var start = mechanic.Start is null ? TimelineTime.Parse(mechanic.At!) : TimelineTime.Parse(mechanic.Start);
         var resolve = mechanic.Resolve is null ? start : TimelineTime.Parse(mechanic.Resolve);
         var visibleStart = start - showBefore;
         var hasPendingEnabledInput = HasPendingEnabledInput(mechanic, state, logicalTime);
-        var visibleEnd = GetVisibleEnd(mechanic, state, resolve, keepAfter);
+        var visibleEnd = GetVisibleEnd(mechanic, state, resolve, keepAfter + idleKeepAfter);
 
         if (logicalTime < visibleStart || (logicalTime > visibleEnd && !hasPendingEnabledInput))
         {

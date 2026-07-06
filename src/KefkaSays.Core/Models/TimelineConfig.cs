@@ -48,6 +48,7 @@ public sealed record DisplayConfig
 {
     public double MechanicShowBeforeSeconds { get; init; }
     public double MechanicKeepAfterSeconds { get; init; }
+    public double MechanicIdleKeepAfterSeconds { get; init; }
     public double OutputShowBeforeSeconds { get; init; }
     public double OutputKeepAfterSeconds { get; init; }
     public int MaxCardsPerRegion { get; init; }

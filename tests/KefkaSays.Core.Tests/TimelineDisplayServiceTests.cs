@@ -142,6 +142,61 @@ public sealed class TimelineDisplayServiceTests
     }
 
     [Fact]
+    public void PastMechanicCanLingerBeyondNormalKeepWhenRegionHasSpace()
+    {
+        var config = TestTimelineConfigFactory.CreateTimelineDisplayConfig();
+        config = config with
+        {
+            Display = config.Display with
+            {
+                MechanicIdleKeepAfterSeconds = 20
+            }
+        };
+        var service = new TimelineDisplayService(config);
+        var state = new FightState();
+        state.Accept(new AcceptedInput("chaos1-truth", "true", InputSide.Left, InputSource.Mouse, TimeSpan.FromSeconds(15)));
+        state.Accept(new AcceptedInput("chaos1-duration", "short", InputSide.Left, InputSource.Mouse, TimeSpan.FromSeconds(19)));
+
+        var cards = service.GetVisibleMechanicCards(
+            "chaos",
+            TimeSpan.FromSeconds(28),
+            state,
+            activeInput: null);
+
+        Assert.Contains(cards, card => card.MechanicId == "chaos-grand-cross-1" && card.Phase == DisplayPhase.Past);
+        Assert.True(cards.Count <= config.Display.MaxCardsPerRegion);
+    }
+
+    [Fact]
+    public void ExtraLingeringPastMechanicIsDroppedWhenRegionIsCrowded()
+    {
+        var config = TestTimelineConfigFactory.CreateTimelineDisplayConfig();
+        config = config with
+        {
+            Display = config.Display with
+            {
+                MechanicIdleKeepAfterSeconds = 20
+            }
+        };
+        var service = new TimelineDisplayService(config);
+        var state = new FightState();
+        state.Accept(new AcceptedInput("chaos1-truth", "true", InputSide.Left, InputSource.Mouse, TimeSpan.FromSeconds(15)));
+        state.Accept(new AcceptedInput("chaos1-duration", "short", InputSide.Left, InputSource.Mouse, TimeSpan.FromSeconds(19)));
+        state.Accept(new AcceptedInput("chaos2-truth", "true", InputSide.Left, InputSource.Mouse, TimeSpan.FromSeconds(25)));
+
+        var cards = service.GetVisibleMechanicCards(
+            "chaos",
+            TimeSpan.FromSeconds(32),
+            state,
+            activeInput: null);
+
+        Assert.Equal(config.Display.MaxCardsPerRegion, cards.Count);
+        Assert.DoesNotContain(cards, card => card.MechanicId == "chaos-grand-cross-1");
+        Assert.Contains(cards, card => card.MechanicId == "chaos-grand-cross-2");
+        Assert.Contains(cards, card => card.MechanicId == "chaos-grand-cross-3");
+    }
+
+    [Fact]
     public void CompletedInputRowsExposeSelectedSide()
     {
         var config = TestTimelineConfigFactory.CreateTimelineDisplayConfig();

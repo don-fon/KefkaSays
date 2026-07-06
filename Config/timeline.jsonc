@@ -20,6 +20,7 @@
   "display": {
     "mechanicShowBeforeSeconds": 8,
     "mechanicKeepAfterSeconds": 8,
+    "mechanicIdleKeepAfterSeconds": 20,
     "outputShowBeforeSeconds": 10,
     "outputKeepAfterSeconds": 5,
     "maxCardsPerRegion": 2

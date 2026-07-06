@@ -74,7 +74,9 @@ public sealed class AutoResetService
             .Where(time => !string.IsNullOrWhiteSpace(time))
             .Select(time => TimelineTime.Parse(time!))
             .DefaultIfEmpty(TimelineTime.Parse(config.Clock.InitialTime))
-            .Max() + TimeSpan.FromSeconds(config.Display.MechanicKeepAfterSeconds);
+            .Max() + TimeSpan.FromSeconds(
+                config.Display.MechanicKeepAfterSeconds +
+                config.Display.MechanicIdleKeepAfterSeconds);
 
         var outputEnd = config.Outputs
             .Select(output => output.Resolve ?? output.At ?? output.Start)

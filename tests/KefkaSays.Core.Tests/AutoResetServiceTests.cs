@@ -22,6 +22,36 @@ public sealed class AutoResetServiceTests
         Assert.Equal(AutoResetReason.TimelineComplete, decision.Reason);
     }
 
+    [Fact]
+    public void TimelineCompleteResetIncludesIdleMechanicRetention()
+    {
+        var config = TestTimelineConfigFactory.CreateTimelineDisplayConfig() with
+        {
+            Display = TestTimelineConfigFactory.CreateTimelineDisplayConfig().Display with
+            {
+                MechanicIdleKeepAfterSeconds = 20
+            },
+            Outputs = []
+        };
+        var service = new AutoResetService(config);
+        var state = StartedStateWithInputs(("first", TimeSpan.FromSeconds(15)), ("second", TimeSpan.FromSeconds(16)), ("third", TimeSpan.FromSeconds(17)));
+
+        var beforeIdleEnd = service.Evaluate(
+            TimeSpan.FromSeconds(75),
+            TimeSpan.FromSeconds(75),
+            ClockState.Running,
+            state);
+        var afterIdleEnd = service.Evaluate(
+            TimeSpan.FromSeconds(77),
+            TimeSpan.FromSeconds(77),
+            ClockState.Running,
+            state);
+
+        Assert.False(beforeIdleEnd.ShouldReset);
+        Assert.True(afterIdleEnd.ShouldReset);
+        Assert.Equal(AutoResetReason.TimelineComplete, afterIdleEnd.Reason);
+    }
+
     [Theory]
     [InlineData(1)]
     [InlineData(2)]
