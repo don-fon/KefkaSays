@@ -349,19 +349,13 @@
       "resolve": "01:53.000",
       "rules": [
         {
-          "type": "map",
-          "input": "kefka-thunder",
+          "type": "comboMap",
+          "inputs": ["kefka-thunder", "kefka-ice"],
           "map": {
-            "true": "真雷",
-            "false": "假雷"
-          }
-        },
-        {
-          "type": "map",
-          "input": "kefka-ice",
-          "map": {
-            "true": "真冰",
-            "false": "假冰"
+            "true|true": "真雷 + 真冰",
+            "true|false": "真雷 + 假冰",
+            "false|true": "假雷 + 真冰",
+            "false|false": "假雷 + 假冰"
           }
         }
       ]

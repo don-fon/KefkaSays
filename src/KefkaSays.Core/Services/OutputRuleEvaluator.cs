@@ -36,6 +36,11 @@ public sealed class OutputRuleEvaluator
             return EvaluateMap(rule.Input!, rule.Map, state);
         }
 
+        if (rule.Type.Equals("comboMap", StringComparison.OrdinalIgnoreCase))
+        {
+            return EvaluateComboMap(rule.Inputs, rule.Map, state);
+        }
+
         if (!state.Inputs.TryGetValue(rule.Condition!, out var condition))
         {
             return MissingPrompt(rule.Condition!);
@@ -58,6 +63,25 @@ public sealed class OutputRuleEvaluator
         return map.TryGetValue(input.Value, out var text)
             ? text
             : MissingPrompt(inputId);
+    }
+
+    private string EvaluateComboMap(IReadOnlyList<string> inputIds, IReadOnlyDictionary<string, string> map, FightState state)
+    {
+        var values = new List<string>(inputIds.Count);
+        foreach (var inputId in inputIds)
+        {
+            if (!state.Inputs.TryGetValue(inputId, out var input))
+            {
+                return MissingPrompt(inputId);
+            }
+
+            values.Add(input.Value);
+        }
+
+        var key = string.Join("|", values);
+        return map.TryGetValue(key, out var text)
+            ? text
+            : $"Missing combo map: {key}";
     }
 
     private string MissingPrompt(string inputId)

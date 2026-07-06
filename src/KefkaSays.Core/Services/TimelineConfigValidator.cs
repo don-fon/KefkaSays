@@ -8,6 +8,7 @@ public sealed class TimelineConfigValidator
     {
         "map",
         "conditionalMap",
+        "comboMap",
         "literal"
     };
 
@@ -272,12 +273,77 @@ public sealed class TimelineConfigValidator
             return;
         }
 
+        if (rule.Type.Equals("comboMap", StringComparison.OrdinalIgnoreCase))
+        {
+            ValidateComboMap(outputId, rule, inputs, errors);
+            return;
+        }
+
         ValidateInputReference(outputId, rule.Condition, inputs, errors);
         ValidateInputReference(outputId, rule.Then, inputs, errors);
         ValidateInputReference(outputId, rule.Else, inputs, errors);
         ValidateMapCoverage(outputId, rule.Then, rule.Map, inputs, errors);
         ValidateMapCoverage(outputId, rule.Else, rule.Map, inputs, errors);
         Require(!string.IsNullOrWhiteSpace(rule.EqualsValue), $"Output '{outputId}' conditionalMap equals is required.", errors);
+    }
+
+    private static void ValidateComboMap(
+        string outputId,
+        OutputRuleConfig rule,
+        IReadOnlyDictionary<string, InputConfig> inputs,
+        List<string> errors)
+    {
+        if (rule.Inputs.Count == 0)
+        {
+            errors.Add($"Output '{outputId}' comboMap inputs are required.");
+            return;
+        }
+
+        var referencedInputs = new List<InputConfig>();
+        foreach (var inputId in rule.Inputs)
+        {
+            if (string.IsNullOrWhiteSpace(inputId))
+            {
+                errors.Add($"Output '{outputId}' has an empty comboMap input reference.");
+                continue;
+            }
+
+            if (!inputs.TryGetValue(inputId, out var input))
+            {
+                errors.Add($"Output '{outputId}' references unknown input id '{inputId}'.");
+                continue;
+            }
+
+            referencedInputs.Add(input);
+        }
+
+        if (referencedInputs.Count != rule.Inputs.Count)
+        {
+            return;
+        }
+
+        foreach (var key in BuildCombinationKeys(referencedInputs))
+        {
+            if (!rule.Map.ContainsKey(key))
+            {
+                errors.Add($"Output '{outputId}' comboMap missing key '{key}'.");
+            }
+        }
+    }
+
+    private static IEnumerable<string> BuildCombinationKeys(IReadOnlyList<InputConfig> inputs)
+    {
+        IEnumerable<IReadOnlyList<string>> combinations = [[]];
+        foreach (var input in inputs)
+        {
+            combinations = combinations.SelectMany(existing => new[]
+            {
+                existing.Concat([input.Left.Value]).ToList(),
+                existing.Concat([input.Right.Value]).ToList()
+            });
+        }
+
+        return combinations.Select(values => string.Join("|", values));
     }
 
     private static void ValidateInputReference(

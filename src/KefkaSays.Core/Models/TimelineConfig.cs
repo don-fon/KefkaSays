@@ -106,6 +106,7 @@ public sealed record OutputRuleConfig
 {
     public string Type { get; init; } = "";
     public string? Input { get; init; }
+    public List<string> Inputs { get; init; } = [];
     public string? Condition { get; init; }
     [JsonPropertyName("equals")]
     public string? EqualsValue { get; init; }

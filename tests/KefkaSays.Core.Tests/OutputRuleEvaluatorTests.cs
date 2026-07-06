@@ -31,6 +31,69 @@ public sealed class OutputRuleEvaluatorTests
     }
 
     [Fact]
+    public void ComboMapEvaluatesAcceptedInputCombination()
+    {
+        var config = TestTimelineConfigFactory.CreateOutputConfig();
+        config.Outputs.Add(new OutputConfig
+        {
+            Id = "combo-output",
+            At = "01:30.000",
+            Rules =
+            [
+                new OutputRuleConfig
+                {
+                    Type = "comboMap",
+                    Inputs = ["chaos1-truth", "chaos1-duration"],
+                    Map = new Dictionary<string, string>
+                    {
+                        ["true|short"] = "true short",
+                        ["true|long"] = "true long",
+                        ["false|short"] = "false short",
+                        ["false|long"] = "false long"
+                    }
+                }
+            ]
+        });
+        var evaluator = new OutputRuleEvaluator(config);
+        var state = StateWith(("chaos1-truth", "false"), ("chaos1-duration", "long"));
+
+        Assert.Equal(["false long"], Evaluate(config, evaluator, "combo-output", state));
+    }
+
+    [Fact]
+    public void ComboMapMissingInputUsesFirstMissingPrompt()
+    {
+        var config = TestTimelineConfigFactory.CreateOutputConfig();
+        config.Outputs.Add(new OutputConfig
+        {
+            Id = "combo-output",
+            At = "01:30.000",
+            Rules =
+            [
+                new OutputRuleConfig
+                {
+                    Type = "comboMap",
+                    Inputs = ["chaos1-truth", "chaos1-duration"],
+                    Map = new Dictionary<string, string>
+                    {
+                        ["true|short"] = "true short",
+                        ["true|long"] = "true long",
+                        ["false|short"] = "false short",
+                        ["false|long"] = "false long"
+                    }
+                }
+            ]
+        });
+        var evaluator = new OutputRuleEvaluator(config);
+        var state = StateWith(("chaos1-truth", "true"));
+
+        var lines = Evaluate(config, evaluator, "combo-output", state);
+
+        Assert.Contains("Grand Cross 1", lines[0]);
+        Assert.Contains("short / long", lines[0]);
+    }
+
+    [Fact]
     public void OutputLifecycleShowsProgressAndTriggersOnce()
     {
         var config = TestTimelineConfigFactory.CreateOutputConfig();

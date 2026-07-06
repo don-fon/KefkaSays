@@ -120,6 +120,36 @@ public sealed class TimelineConfigValidatorTests
     }
 
     [Fact]
+    public void IncompleteComboMapFailsValidation()
+    {
+        var config = TestTimelineConfigFactory.CreateOutputConfig();
+        config.Outputs.Add(new OutputConfig
+        {
+            Id = "combo-output",
+            At = "01:30.000",
+            Rules =
+            [
+                new OutputRuleConfig
+                {
+                    Type = "comboMap",
+                    Inputs = ["chaos1-truth", "chaos1-duration"],
+                    Map = new Dictionary<string, string>
+                    {
+                        ["true|short"] = "true short",
+                        ["true|long"] = "true long",
+                        ["false|short"] = "false short"
+                    }
+                }
+            ]
+        });
+
+        var result = _validator.Validate(config);
+
+        Assert.False(result.IsValid);
+        Assert.Contains(result.Errors, error => error.Contains("comboMap missing key 'false|long'"));
+    }
+
+    [Fact]
     public async Task OfficialTimelineConfigUserFacingTextHasNoReplacementCharacters()
     {
         var configText = await File.ReadAllTextAsync(FindRepoFile("Config", "timeline.jsonc"));
