@@ -74,6 +74,7 @@
                                            Style="{StaticResource OutputTextStyle}"
                                            FontSize="20"
                                            Margin="0"
+                                           TextWrapping="Wrap"
                                            VerticalAlignment="Center" />
                             </Grid>
                         </StackPanel>

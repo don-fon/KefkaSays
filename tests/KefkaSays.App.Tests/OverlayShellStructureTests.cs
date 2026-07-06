@@ -79,6 +79,7 @@ public sealed class OverlayShellStructureTests
         Assert.Contains("<ColumnDefinition Width=\"*\" />", outputXaml);
         Assert.Contains("ItemsSource=\"{Binding Buffs}\"", outputXaml);
         Assert.Contains("Text=\"{Binding Text}\"", outputXaml);
+        Assert.Contains("TextWrapping=\"Wrap\"", outputXaml);
         Assert.Contains("Binding=\"{Binding Buffs.Count}\" Value=\"0\"", outputXaml);
     }
 
