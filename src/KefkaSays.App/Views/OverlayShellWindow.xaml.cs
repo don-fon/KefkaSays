@@ -22,4 +22,9 @@ public partial class OverlayShellWindow
     {
         Application.Current.Shutdown();
     }
+
+    private void MinimizeButtonClick(object sender, RoutedEventArgs e)
+    {
+        WindowState = WindowState.Minimized;
+    }
 }

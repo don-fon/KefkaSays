@@ -17,7 +17,7 @@ public class OverlayWindow : Window
         WindowStyle = WindowStyle.None;
         AllowsTransparency = true;
         Topmost = true;
-        ShowInTaskbar = false;
+        ShowInTaskbar = true;
         ResizeMode = ResizeMode.NoResize;
         MouseLeftButtonDown += (_, args) =>
         {

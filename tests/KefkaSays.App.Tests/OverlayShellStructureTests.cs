@@ -16,6 +16,9 @@ public sealed class OverlayShellStructureTests
         Assert.Contains("ChaosHost", shellXaml);
         Assert.Contains("KefkaHost", shellXaml);
         Assert.Contains("OutputHost", shellXaml);
+        Assert.Contains("x:Name=\"MinimizeButton\"", shellXaml);
+        Assert.Contains("Click=\"MinimizeButtonClick\"", shellXaml);
+        Assert.Contains("Style=\"{StaticResource OverlayMinimizeButtonStyle}\"", shellXaml);
         Assert.Contains("x:Name=\"CloseButton\"", shellXaml);
         Assert.Contains("Click=\"CloseButtonClick\"", shellXaml);
         Assert.Contains("Style=\"{StaticResource OverlayCloseButtonStyle}\"", shellXaml);
@@ -49,7 +52,7 @@ public sealed class OverlayShellStructureTests
     }
 
     [Fact]
-    public void OverlayShellCloseButtonUsesApplicationShutdown()
+    public void OverlayShellWindowButtonsUseExpectedWindowActions()
     {
         var repo = FindRepoDirectory();
         var shellCode = File.ReadAllText(Path.Combine(repo, "src", "KefkaSays.App", "Views", "OverlayShellWindow.xaml.cs"));
@@ -57,7 +60,20 @@ public sealed class OverlayShellStructureTests
 
         Assert.Contains("private void CloseButtonClick(object sender, RoutedEventArgs e)", shellCode);
         Assert.Contains("Application.Current.Shutdown();", shellCode);
+        Assert.Contains("private void MinimizeButtonClick(object sender, RoutedEventArgs e)", shellCode);
+        Assert.Contains("WindowState = WindowState.Minimized;", shellCode);
         Assert.Contains("x:Key=\"OverlayCloseButtonStyle\"", stylesXaml);
+        Assert.Contains("x:Key=\"OverlayMinimizeButtonStyle\"", stylesXaml);
+    }
+
+    [Fact]
+    public void OverlayWindowShowsInTaskbarForMinimizedRestore()
+    {
+        var repo = FindRepoDirectory();
+        var overlayCode = File.ReadAllText(Path.Combine(repo, "src", "KefkaSays.App", "Views", "OverlayWindow.cs"));
+
+        Assert.Contains("ShowInTaskbar = true;", overlayCode);
+        Assert.DoesNotContain("ShowInTaskbar = false;", overlayCode);
     }
 
     [Fact]

@@ -22,6 +22,17 @@
         <ContentControl x:Name="KefkaHost" Grid.Row="1" Grid.Column="0" />
         <ContentControl x:Name="OutputHost" Grid.Row="1" Grid.Column="1" IsHitTestVisible="False" />
 
+        <Button x:Name="MinimizeButton"
+                Grid.Row="0"
+                Grid.Column="1"
+                Panel.ZIndex="10"
+                HorizontalAlignment="Right"
+                VerticalAlignment="Top"
+                Margin="0,8,42,0"
+                Content="-"
+                Click="MinimizeButtonClick"
+                ToolTip="最小化"
+                Style="{StaticResource OverlayMinimizeButtonStyle}" />
         <Button x:Name="CloseButton"
                 Grid.Row="0"
                 Grid.Column="1"
