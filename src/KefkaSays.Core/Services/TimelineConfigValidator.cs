@@ -12,12 +12,24 @@ public sealed class TimelineConfigValidator
         "literal"
     };
 
+    private static readonly HashSet<string> KnownGameTextKeys = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "Enter",
+        "Escape",
+        "Tab",
+        "Space",
+        "Backspace",
+        "Delete",
+        "Left",
+        "Up",
+        "Right",
+        "Down"
+    };
+
     public TimelineValidationResult Validate(TimelineConfig config)
     {
         var errors = new List<string>();
 
-        Require(config.Version > 0, "version must be positive.", errors);
-        Require(!string.IsNullOrWhiteSpace(config.Name), "name is required.", errors);
         Require(config.Clock is not null, "clock is required.", errors);
         Require(config.Hotkeys is not null, "hotkeys is required.", errors);
         Require(config.Sync is not null, "sync is required.", errors);
@@ -27,9 +39,12 @@ public sealed class TimelineConfigValidator
         Require(config.Outputs.Count > 0, "outputs are required.", errors);
 
         ValidateClock(config, errors);
+        ValidateDisplay(config, errors);
         ValidateBuffIcons(config, errors);
         ValidateMechanics(config, errors);
         ValidateOutputs(config, errors);
+        ValidateTts(config, errors);
+        ValidateGameText(config, errors);
 
         return errors.Count == 0
             ? TimelineValidationResult.Success()
@@ -52,8 +67,14 @@ public sealed class TimelineConfigValidator
             errors.Add("clock.initialTime must use mm:ss.fff format.");
         }
 
-        Require(config.Clock.StartMode == "FirstValidInput", "clock.startMode must be FirstValidInput.", errors);
         Require(config.Clock.RefreshIntervalMs > 0, "clock.refreshIntervalMs must be positive.", errors);
+    }
+
+    private static void ValidateDisplay(TimelineConfig config, List<string> errors)
+    {
+        Require(config.Display.OverlayWidth > 0, "display.overlayWidth must be positive.", errors);
+        Require(config.Display.OverlayHeight > 0, "display.overlayHeight must be positive.", errors);
+        Require(config.Display.OverlayOpacity is >= 0 and <= 1, "display.overlayOpacity must be between 0 and 1.", errors);
         Require(config.Display.MechanicShowBeforeSeconds >= 0, "display.mechanicShowBeforeSeconds cannot be negative.", errors);
         Require(config.Display.MechanicKeepAfterSeconds >= 0, "display.mechanicKeepAfterSeconds cannot be negative.", errors);
         Require(config.Display.MechanicIdleKeepAfterSeconds >= 0, "display.mechanicIdleKeepAfterSeconds cannot be negative.", errors);
@@ -192,6 +213,79 @@ public sealed class TimelineConfigValidator
             }
 
             ValidateOutputBuffs(output, config.BuffIcons, errors);
+        }
+    }
+
+    private static void ValidateTts(TimelineConfig config, List<string> errors)
+    {
+        Require(config.Tts.CountdownSeconds >= 0, "tts.countdownSeconds cannot be negative.", errors);
+        Require(config.Tts.Volume is >= 0 and <= 100, "tts.volume must be between 0 and 100.", errors);
+        Require(config.Tts.RepeatCount > 0, "tts.repeatCount must be positive.", errors);
+        Require(config.Tts.RepeatIntervalSeconds >= 0, "tts.repeatIntervalSeconds cannot be negative.", errors);
+
+        var outputIds = config.Outputs
+            .Select(output => output.Id)
+            .ToHashSet(StringComparer.OrdinalIgnoreCase);
+        foreach (var outputId in config.Tts.ExcludedOutputIds)
+        {
+            if (string.IsNullOrWhiteSpace(outputId))
+            {
+                errors.Add("tts.excludedOutputIds contains an empty output id.");
+                continue;
+            }
+
+            if (!outputIds.Contains(outputId))
+            {
+                errors.Add($"tts.excludedOutputIds references unknown output id '{outputId}'.");
+            }
+        }
+    }
+
+    private static void ValidateGameText(TimelineConfig config, List<string> errors)
+    {
+        var outputIds = config.Outputs
+            .Select(output => output.Id)
+            .ToHashSet(StringComparer.OrdinalIgnoreCase);
+        foreach (var outputId in config.GameText.ExcludedOutputIds)
+        {
+            if (string.IsNullOrWhiteSpace(outputId))
+            {
+                errors.Add("gameText.excludedOutputIds contains an empty output id.");
+                continue;
+            }
+
+            if (!outputIds.Contains(outputId))
+            {
+                errors.Add($"gameText.excludedOutputIds references unknown output id '{outputId}'.");
+            }
+        }
+
+        foreach (var operation in config.GameText.Operations)
+        {
+            if (operation.Type.Equals("key", StringComparison.OrdinalIgnoreCase))
+            {
+                Require(!string.IsNullOrWhiteSpace(operation.Key), "gameText key operation key is required.", errors);
+                if (!string.IsNullOrWhiteSpace(operation.Key) && !KnownGameTextKeys.Contains(operation.Key))
+                {
+                    errors.Add($"gameText key operation has unsupported key '{operation.Key}'.");
+                }
+
+                continue;
+            }
+
+            if (operation.Type.Equals("text", StringComparison.OrdinalIgnoreCase))
+            {
+                Require(operation.Text is not null, "gameText text operation text is required.", errors);
+                continue;
+            }
+
+            if (operation.Type.Equals("delay", StringComparison.OrdinalIgnoreCase))
+            {
+                Require(operation.DelayMs >= 0, "gameText delay operation delayMs cannot be negative.", errors);
+                continue;
+            }
+
+            errors.Add($"gameText has unknown operation type '{operation.Type}'.");
         }
     }
 

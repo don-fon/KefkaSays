@@ -1,36 +1,61 @@
 {
-  "version": 1,
-  "name": "凯夫卡时间轴",
+  // 战斗时钟设置。所有时间字符串均使用 mm:ss.fff，例如 01:09.000。
   "clock": {
-    "initialTime": "00:15.000",
-    "startMode": "FirstValidInput",
+    // 启动后冻结显示的初始逻辑时间。
+    "initialTime": "00:12.000",
+    // UI 刷新间隔，单位毫秒。
     "refreshIntervalMs": 50
   },
+  // 全局热键。left/right 会映射到每个当前输入项的左右选项。
   "hotkeys": {
     "left": "PageUp",
     "right": "PageDown"
   },
+  // 输入校时设置。根据玩家输入时机对逻辑时间做小幅修正。
   "sync": {
+    // 是否启用校时。
     "enabled": true,
-    "maxInputDelaySeconds": 10,
-    "maxCorrectionPerInputSeconds": 0.5,
-    "maxTotalCorrectionSeconds": 2.0,
-    "correctionSpeedPerSecond": 0.25
+    // 输入相对预期时间允许参与校正的最大延迟，单位秒。
+    "maxInputDelaySeconds": 10
   },
+  // 显示窗口设置。控制机制卡、输出卡提前出现和保留时间。
   "display": {
+    // 浮窗宽度，单位像素。
+    "overlayWidth": 532,
+    // 浮窗高度，单位像素。
+    "overlayHeight": 560,
+    // 浮窗整体透明度，范围 0.0-1.0。
+    "overlayOpacity": 0.7,
+    // 机制读条/事件开始前提前显示多少秒。
     "mechanicShowBeforeSeconds": 8,
+    // 机制结束后默认保留多少秒。
     "mechanicKeepAfterSeconds": 8,
+    // 同区域未超过最大卡片数时，已结束机制可额外保留多少秒。
     "mechanicIdleKeepAfterSeconds": 20,
+    // 输出事件目标时间前提前显示多少秒。
     "outputShowBeforeSeconds": 10,
+    // 输出事件结束后保留多少秒。
     "outputKeepAfterSeconds": 5,
+    // 每个区域最多同时显示多少张卡片。
     "maxCardsPerRegion": 2
   },
+  // 区域定义。mechanics[].region 引用这里的 key。
+  // position 可用值：TopLeft、TopRight、BottomLeft、BottomRight。
   "regions": {
     "exdeath": { "title": "艾克斯迪司", "position": "TopLeft" },
     "chaos": { "title": "卡欧斯", "position": "TopRight" },
     "kefka": { "title": "凯夫卡", "position": "BottomLeft" },
     "output": { "position": "BottomRight" }
   },
+  // 机制列表。
+  // 常用字段：
+  // - id：唯一标识。
+  // - region：显示区域，必须引用 regions 中的 key。
+  // - title：机制显示名。
+  // - start/resolve：持续型机制的开始/判定时间。
+  // - at：瞬时机制时间；与 start/resolve 二选一。
+  // - buffs：显示在机制卡上的 buff 图标名，必须在 buffIcons 中定义。
+  // - inputs：该机制关联的按键输入项。
   "mechanics": [
     // {
     //   "id": "kefka-strange-magic-1",
@@ -48,10 +73,15 @@
       "resolve": "00:19.000",
       "inputs": [
         {
+          // 输入项 id，output rules 会通过该 id 读取玩家选择。
           "id": "chaos1-truth",
+          // 输入顺序。程序始终只接受当前最小未完成 order 的输入。
           "order": 1,
+          // 输入正式开放时间。
           "enableAt": "00:10.000",
+          // 提前多少秒允许输入。提前输入会把时间快进到对应读条已开始。
           "earlyEnableSeconds": 5,
+          // 左右选项的 value 用于规则判断，text 用于界面显示。
           "left": { "value": "true", "text": "真" },
           "right": { "value": "false", "text": "假" }
         },
@@ -156,7 +186,7 @@
     {
       "id": "exdeath-flood-of-nothing",
       "region": "exdeath",
-      "title": "无之泛滥（鸳鸯锅）",
+      "title": "无之泛滥",
       "start": "00:55.000",
       "resolve": "01:01.000",
       "inputs": [],
@@ -221,28 +251,33 @@
     //   "inputs": []
     // }
   ],
+  // 输出列表。输出显示在右下角区域。
+  // 时间字段：
+  // - at：瞬时输出，在该时间判定。
+  // - start/resolve：持续型输出，从 start 显示进度，到 resolve 判定。
+  // rules 支持：
+  // - literal：固定文本。
+  // - map：根据一个 input 的 value 映射文本。
+  // - conditionalMap：先根据 condition 选择 then/else input，再映射文本。
+  // - comboMap：按 inputs 顺序拼接 value，例如 true|false，再映射文本。
   "outputs": [
     {
       "id": "output-0109",
       "at": "01:09.000",
       "rules": [
         {
-          "type": "conditionalMap",
-          "condition": "chaos1-duration",
-          "equals": "short",
-          "then": "chaos1-truth",
-          "else": "chaos2-truth",
+          "type": "comboMap",
+          "inputs": ["chaos1-duration", "chaos1-truth", "chaos2-truth"],
           "map": {
-            "true": "雷出 · 闲静",
-            "false": "水出 · 闲动"
-          }
-        },
-        {
-          "type": "map",
-          "input": "chaos1-truth",
-          "map": {
-            "true": "眼静",
-            "false": "眼动"
+            "short|true|true": "雷出 全静",
+            "short|true|false": "雷出 眼静闲动",
+            "short|false|true": "水出 眼动闲静",
+            "short|false|false": "水出 全动",
+
+            "long|true|true": "雷出 全静",
+            "long|true|false": "水出 眼静闲动",
+            "long|false|true": "雷出 眼动闲静",
+            "long|false|false": "水出 全动"
           }
         }
       ],
@@ -287,22 +322,18 @@
       "at": "01:34.000",
       "rules": [
         {
-          "type": "conditionalMap",
-          "condition": "chaos1-duration",
-          "equals": "long",
-          "then": "chaos1-truth",
-          "else": "chaos2-truth",
+          "type": "comboMap",
+          "inputs": ["chaos1-duration", "chaos1-truth", "chaos2-truth"],
           "map": {
-            "true": "雷出 · 闲静",
-            "false": "水出 · 闲动"
-          }
-        },
-        {
-          "type": "map",
-          "input": "chaos2-truth",
-          "map": {
-            "true": "眼静",
-            "false": "眼动"
+            "short|true|true": "雷出 全静",
+            "short|true|false": "水出 眼动闲静",
+            "short|false|true": "雷出 眼静闲动",
+            "short|false|false": "水出 全动",
+
+            "long|true|true": "雷出 全静",
+            "long|true|false": "雷出 眼动闲静",
+            "long|false|true": "水出 眼静闲动",
+            "long|false|false": "水出 全动"
           }
         }
       ],
@@ -361,6 +392,8 @@
       ]
     }
   ],
+  // buff 图标映射。mechanics[].buffs 和 outputs[].buffs 使用这里的 key。
+  // 路径必须是相对路径，运行包中需要保留对应图片文件。
   "buffIcons": {
     "亚拉戈领域": "Assets/Buffs/亚拉戈领域.png",
     "加速度炸弹": "Assets/Buffs/加速度炸弹.png",
@@ -373,8 +406,35 @@
     "诅咒之嚎": "Assets/Buffs/诅咒之嚎.png",
     "超越死亡": "Assets/Buffs/超越死亡.png"
   },
+  // TTS 播报设置。只播报 output，且遵守 excludedOutputIds 排除列表。
   "tts": {
+    // 是否默认开启 TTS；右上角 TTS 开关可在运行时临时切换。
+    "enabled": true,
+    // 在 output 判定/resolve 前多少秒开始播报。
+    "countdownSeconds": 7,
+    // SAPI 音量，范围 0-100。
+    "volume": 100,
+    // 每个 output 总共播报几次。
+    "repeatCount": 2,
+    // 重复播报之间的间隔，单位秒。
+    "repeatIntervalSeconds": 1.0,
+    // 不播报的 output id。
+    "excludedOutputIds": ["output-0148-thunder-ice"]
+  },
+  // 游戏内文字发送设置。触发 output 时按 operations 顺序模拟键盘输入到当前前台窗口。
+  "gameText": {
+    // 是否默认开启游戏内文字发送。
     "enabled": false,
-    "countdownSeconds": 3
+    // 是否按换行拆成多条消息；开启后每一行都会完整执行一次 operations。
+    "splitLines": true,
+    // 不发送文字的 output id。
+    "excludedOutputIds": [],
+    // 操作序列。支持 type=key/text/delay；{text} 会替换为 output 生成文本。
+    // key 当前支持 Enter/Escape/Tab/Space/Backspace/Delete/Left/Up/Right/Down。
+    "operations": [
+      { "type": "key", "key": "Enter" },
+      { "type": "text", "text": "/s {text}" },
+      { "type": "key", "key": "Enter" }
+    ]
   }
 }

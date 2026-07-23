@@ -5,8 +5,6 @@ namespace KefkaSays.Core.Models;
 
 public sealed record TimelineConfig
 {
-    public int Version { get; init; }
-    public string Name { get; init; } = "";
     public ClockConfig Clock { get; init; } = new();
     public HotkeyConfig Hotkeys { get; init; } = new();
     public SyncConfig Sync { get; init; } = new();
@@ -16,6 +14,7 @@ public sealed record TimelineConfig
     public List<OutputConfig> Outputs { get; init; } = [];
     public Dictionary<string, string> BuffIcons { get; init; } = [];
     public TtsConfig Tts { get; init; } = new();
+    public GameTextConfig GameText { get; init; } = new();
     public Dictionary<string, JsonElement> Images { get; init; } = [];
 
     [JsonIgnore]
@@ -25,7 +24,6 @@ public sealed record TimelineConfig
 public sealed record ClockConfig
 {
     public string InitialTime { get; init; } = "";
-    public string StartMode { get; init; } = "";
     public int RefreshIntervalMs { get; init; }
 }
 
@@ -39,13 +37,13 @@ public sealed record SyncConfig
 {
     public bool Enabled { get; init; }
     public double MaxInputDelaySeconds { get; init; }
-    public double MaxCorrectionPerInputSeconds { get; init; }
-    public double MaxTotalCorrectionSeconds { get; init; }
-    public double CorrectionSpeedPerSecond { get; init; }
 }
 
 public sealed record DisplayConfig
 {
+    public double OverlayWidth { get; init; } = 532;
+    public double OverlayHeight { get; init; } = 560;
+    public double OverlayOpacity { get; init; } = 1;
     public double MechanicShowBeforeSeconds { get; init; }
     public double MechanicKeepAfterSeconds { get; init; }
     public double MechanicIdleKeepAfterSeconds { get; init; }
@@ -120,4 +118,24 @@ public sealed record TtsConfig
 {
     public bool Enabled { get; init; }
     public int CountdownSeconds { get; init; }
+    public int Volume { get; init; } = 100;
+    public int RepeatCount { get; init; } = 1;
+    public double RepeatIntervalSeconds { get; init; }
+    public List<string> ExcludedOutputIds { get; init; } = [];
+}
+
+public sealed record GameTextConfig
+{
+    public bool Enabled { get; init; }
+    public bool SplitLines { get; init; }
+    public List<GameTextOperationConfig> Operations { get; init; } = [];
+    public List<string> ExcludedOutputIds { get; init; } = [];
+}
+
+public sealed record GameTextOperationConfig
+{
+    public string Type { get; init; } = "";
+    public string? Key { get; init; }
+    public string? Text { get; init; }
+    public int DelayMs { get; init; }
 }

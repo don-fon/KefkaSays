@@ -16,8 +16,10 @@ public sealed class TimelineConfigValidatorTests
         var result = _validator.Validate(config);
 
         Assert.True(result.IsValid, string.Join(Environment.NewLine, result.Errors));
-        Assert.Equal("00:15.000", config.Clock.InitialTime);
-        Assert.Contains("version", await File.ReadAllTextAsync(FindRepoFile("Config", "timeline.jsonc")));
+        Assert.Equal("00:12.000", config.Clock.InitialTime);
+        var configText = await File.ReadAllTextAsync(FindRepoFile("Config", "timeline.jsonc"));
+        Assert.DoesNotContain("\"version\"", configText);
+        Assert.DoesNotContain("\"name\"", configText);
     }
 
     [Fact]
@@ -69,6 +71,120 @@ public sealed class TimelineConfigValidatorTests
 
         Assert.False(result.IsValid);
         Assert.Contains(result.Errors, error => error.Contains("unknown buff icon 'missing-buff'"));
+    }
+
+    [Fact]
+    public void UnknownTtsExcludedOutputReferenceFailsValidation()
+    {
+        var config = TestTimelineConfigFactory.CreateOutputConfig();
+        config.Tts.ExcludedOutputIds.Add("missing-output");
+
+        var result = _validator.Validate(config);
+
+        Assert.False(result.IsValid);
+        Assert.Contains(result.Errors, error => error.Contains("tts.excludedOutputIds references unknown output id 'missing-output'"));
+    }
+
+    [Theory]
+    [InlineData(-1, 1, 0, "tts.volume must be between 0 and 100.")]
+    [InlineData(101, 1, 0, "tts.volume must be between 0 and 100.")]
+    [InlineData(100, 0, 0, "tts.repeatCount must be positive.")]
+    [InlineData(100, 1, -0.1, "tts.repeatIntervalSeconds cannot be negative.")]
+    public void InvalidTtsPlaybackSettingsFailValidation(
+        int volume,
+        int repeatCount,
+        double repeatIntervalSeconds,
+        string expectedError)
+    {
+        var config = TestTimelineConfigFactory.CreateOutputConfig() with
+        {
+            Tts = new TtsConfig
+            {
+                Volume = volume,
+                RepeatCount = repeatCount,
+                RepeatIntervalSeconds = repeatIntervalSeconds
+            }
+        };
+
+        var result = _validator.Validate(config);
+
+        Assert.False(result.IsValid);
+        Assert.Contains(result.Errors, error => error.Contains(expectedError));
+    }
+
+    [Theory]
+    [InlineData("unknown", "gameText has unknown operation type 'unknown'.")]
+    [InlineData("key", "gameText key operation key is required.")]
+    [InlineData("text", "gameText text operation text is required.")]
+    public void InvalidGameTextOperationsFailValidation(string type, string expectedError)
+    {
+        var config = TestTimelineConfigFactory.CreateOutputConfig() with
+        {
+            GameText = new GameTextConfig
+            {
+                Operations =
+                [
+                    new GameTextOperationConfig { Type = type }
+                ]
+            }
+        };
+
+        var result = _validator.Validate(config);
+
+        Assert.False(result.IsValid);
+        Assert.Contains(result.Errors, error => error.Contains(expectedError));
+    }
+
+    [Fact]
+    public void InvalidGameTextKeyAndDelayFailValidation()
+    {
+        var config = TestTimelineConfigFactory.CreateOutputConfig() with
+        {
+            GameText = new GameTextConfig
+            {
+                Operations =
+                [
+                    new GameTextOperationConfig { Type = "key", Key = "F13" },
+                    new GameTextOperationConfig { Type = "delay", DelayMs = -1 }
+                ],
+                ExcludedOutputIds = ["missing-output"]
+            }
+        };
+
+        var result = _validator.Validate(config);
+
+        Assert.False(result.IsValid);
+        Assert.Contains(result.Errors, error => error.Contains("gameText key operation has unsupported key 'F13'."));
+        Assert.Contains(result.Errors, error => error.Contains("gameText delay operation delayMs cannot be negative."));
+        Assert.Contains(result.Errors, error => error.Contains("gameText.excludedOutputIds references unknown output id 'missing-output'"));
+    }
+
+    [Theory]
+    [InlineData(0, 560, 1, "display.overlayWidth must be positive.")]
+    [InlineData(532, 0, 1, "display.overlayHeight must be positive.")]
+    [InlineData(532, 560, -0.1, "display.overlayOpacity must be between 0 and 1.")]
+    [InlineData(532, 560, 1.1, "display.overlayOpacity must be between 0 and 1.")]
+    public void InvalidOverlayAppearanceSettingsFailValidation(
+        double overlayWidth,
+        double overlayHeight,
+        double overlayOpacity,
+        string expectedError)
+    {
+        var baseConfig = TestTimelineConfigFactory.CreateOutputConfig();
+        var config = baseConfig with
+        {
+            Display = baseConfig.Display with
+            {
+                OverlayWidth = overlayWidth,
+                OverlayHeight = overlayHeight,
+                OverlayOpacity = overlayOpacity
+            }
+        };
+
+        var result = _validator.Validate(config);
+
+        Assert.False(result.IsValid);
+        Assert.Contains(result.Errors, error => error.Contains(expectedError));
     }
 
     [Fact]
@@ -169,6 +285,9 @@ public sealed class TimelineConfigValidatorTests
     {
         var config = await _loader.LoadAsync(FindRepoFile("Config", "timeline.jsonc"));
 
+        Assert.Equal(532, config.Display.OverlayWidth);
+        Assert.Equal(560, config.Display.OverlayHeight);
+        Assert.InRange(config.Display.OverlayOpacity, 0, 1);
         Assert.Equal(10, config.Display.OutputShowBeforeSeconds);
         Assert.Equal(5, config.Display.OutputKeepAfterSeconds);
     }
@@ -188,9 +307,38 @@ public sealed class TimelineConfigValidatorTests
         Assert.DoesNotContain("output-0158", outputIds);
     }
 
+    [Fact]
+    public async Task OfficialTimelineConfigEnablesTtsExceptThunderIceOutput()
+    {
+        var config = await _loader.LoadAsync(FindRepoFile("Config", "timeline.jsonc"));
+
+        Assert.True(config.Tts.Enabled);
+        Assert.Equal(7, config.Tts.CountdownSeconds);
+        Assert.Equal(100, config.Tts.Volume);
+        Assert.Equal(2, config.Tts.RepeatCount);
+        Assert.Equal(1.0, config.Tts.RepeatIntervalSeconds);
+        Assert.Contains("output-0148-thunder-ice", config.Tts.ExcludedOutputIds);
+    }
+
+    [Fact]
+    public async Task OfficialTimelineConfigDefinesDisabledGameTextOutput()
+    {
+        var config = await _loader.LoadAsync(FindRepoFile("Config", "timeline.jsonc"));
+
+        Assert.False(config.GameText.Enabled);
+        Assert.True(config.GameText.SplitLines);
+        Assert.Empty(config.GameText.ExcludedOutputIds);
+        Assert.Contains(
+            config.GameText.Operations,
+            operation => operation.Type == "text" && operation.Text?.Contains("{text}", StringComparison.Ordinal) == true);
+        Assert.True(config.GameText.Operations.Count(operation => operation.Type == "key" && operation.Key == "Enter") >= 2);
+        Assert.All(
+            config.GameText.Operations.Where(operation => operation.Type == "delay"),
+            operation => Assert.True(operation.DelayMs >= 0));
+    }
+
     private static IEnumerable<string> CollectUserFacingText(TimelineConfig config)
     {
-        yield return config.Name;
         foreach (var region in config.Regions.Values)
         {
             yield return region.Title;

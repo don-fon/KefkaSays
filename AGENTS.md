@@ -23,5 +23,6 @@ This repository is developed on Windows with PowerShell as the default shell.
 ## Validation Expectations
 
 - Run focused unit tests for clock, input ordering, output rules, sync correction, config validation, and session replay.
+- Prefer default test/build output paths. Do not create a new unique `--artifacts-path` for each validation run unless isolation is specifically needed.
 - Keep the official `Config/timeline.jsonc` valid through automated tests.
 - UI automation should cover key workflows only; strict pixel comparison is not required.

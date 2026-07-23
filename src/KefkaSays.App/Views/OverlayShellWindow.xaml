@@ -3,7 +3,7 @@
                      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                      xmlns:views="clr-namespace:KefkaSays.App.Views"
                      Title="KefkaSays"
-                     Width="760" Height="560"
+                     Width="532" Height="560"
                      MinHeight="560"
                      WindowStartupLocation="CenterScreen"
                      Background="Transparent">
@@ -22,6 +22,39 @@
         <ContentControl x:Name="KefkaHost" Grid.Row="1" Grid.Column="0" />
         <ContentControl x:Name="OutputHost" Grid.Row="1" Grid.Column="1" IsHitTestVisible="False" />
 
+        <CheckBox x:Name="TtsToggle"
+                  Grid.Row="0"
+                  Grid.Column="1"
+                  Panel.ZIndex="10"
+                  HorizontalAlignment="Right"
+                  VerticalAlignment="Top"
+                  Margin="0,2,44,0"
+                  Content="TTS"
+                  Checked="TtsToggleChanged"
+                  Unchecked="TtsToggleChanged"
+                  Style="{StaticResource OverlayTtsToggleStyle}" />
+        <CheckBox x:Name="GameTextToggle"
+                  Grid.Row="0"
+                  Grid.Column="1"
+                  Panel.ZIndex="10"
+                  HorizontalAlignment="Right"
+                  VerticalAlignment="Top"
+                  Margin="0,2,86,0"
+                  Content="TXT"
+                  Checked="GameTextToggleChanged"
+                  Unchecked="GameTextToggleChanged"
+                  Style="{StaticResource OverlayTtsToggleStyle}" />
+        <Button x:Name="ResetButton"
+                Grid.Row="0"
+                Grid.Column="1"
+                Panel.ZIndex="10"
+                HorizontalAlignment="Right"
+                VerticalAlignment="Top"
+                Margin="0,2,128,0"
+                Content="R"
+                Click="ResetButtonClick"
+                ToolTip="Reset"
+                Style="{StaticResource OverlayResetButtonStyle}" />
         <Button x:Name="MinimizeButton"
                 Grid.Row="0"
                 Grid.Column="1"

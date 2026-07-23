@@ -16,6 +16,17 @@ public sealed class OverlayShellStructureTests
         Assert.Contains("ChaosHost", shellXaml);
         Assert.Contains("KefkaHost", shellXaml);
         Assert.Contains("OutputHost", shellXaml);
+        Assert.Contains("x:Name=\"TtsToggle\"", shellXaml);
+        Assert.Contains("Checked=\"TtsToggleChanged\"", shellXaml);
+        Assert.Contains("Unchecked=\"TtsToggleChanged\"", shellXaml);
+        Assert.Contains("Style=\"{StaticResource OverlayTtsToggleStyle}\"", shellXaml);
+        Assert.Contains("x:Name=\"GameTextToggle\"", shellXaml);
+        Assert.Contains("Content=\"TXT\"", shellXaml);
+        Assert.Contains("Checked=\"GameTextToggleChanged\"", shellXaml);
+        Assert.Contains("Unchecked=\"GameTextToggleChanged\"", shellXaml);
+        Assert.Contains("x:Name=\"ResetButton\"", shellXaml);
+        Assert.Contains("Click=\"ResetButtonClick\"", shellXaml);
+        Assert.Contains("Style=\"{StaticResource OverlayResetButtonStyle}\"", shellXaml);
         Assert.Contains("x:Name=\"MinimizeButton\"", shellXaml);
         Assert.Contains("Click=\"MinimizeButtonClick\"", shellXaml);
         Assert.Contains("Style=\"{StaticResource OverlayMinimizeButtonStyle}\"", shellXaml);
@@ -51,6 +62,9 @@ public sealed class OverlayShellStructureTests
         Assert.Contains("VerticalAlignment=\"Top\"", shellXaml);
         Assert.Contains("Margin=\"0,2,22,0\"", shellXaml);
         Assert.Contains("Margin=\"0,2,2,0\"", shellXaml);
+        Assert.Contains("Margin=\"0,2,44,0\"", shellXaml);
+        Assert.Contains("Margin=\"0,2,86,0\"", shellXaml);
+        Assert.Contains("Margin=\"0,2,128,0\"", shellXaml);
     }
 
     [Fact]
@@ -64,10 +78,105 @@ public sealed class OverlayShellStructureTests
         Assert.Contains("Application.Current.Shutdown();", shellCode);
         Assert.Contains("private void MinimizeButtonClick(object sender, RoutedEventArgs e)", shellCode);
         Assert.Contains("WindowState = WindowState.Minimized;", shellCode);
+        Assert.Contains("private async void ResetButtonClick(object sender, RoutedEventArgs e)", shellCode);
+        Assert.Contains("await _resetAsync();", shellCode);
+        Assert.Contains("private void TtsToggleChanged(object sender, RoutedEventArgs e)", shellCode);
+        Assert.Contains("_outputTts.IsEnabled = TtsToggle.IsChecked == true;", shellCode);
+        Assert.Contains("private void GameTextToggleChanged(object sender, RoutedEventArgs e)", shellCode);
+        Assert.Contains("_outputGameText.IsEnabled = GameTextToggle.IsChecked == true;", shellCode);
         Assert.Contains("x:Key=\"OverlayCloseButtonStyle\"", stylesXaml);
         Assert.Contains("x:Key=\"OverlayMinimizeButtonStyle\"", stylesXaml);
-        Assert.Equal(2, CountOccurrences(stylesXaml, "<Setter Property=\"Width\" Value=\"18\" />"));
-        Assert.Equal(2, CountOccurrences(stylesXaml, "<Setter Property=\"Height\" Value=\"18\" />"));
+        Assert.Contains("x:Key=\"OverlayResetButtonStyle\"", stylesXaml);
+        Assert.Contains("x:Key=\"OverlayTtsToggleStyle\"", stylesXaml);
+        Assert.Contains("<Setter Property=\"Width\" Value=\"40\" />", stylesXaml);
+        Assert.Equal(3, CountOccurrences(stylesXaml, "<Setter Property=\"Width\" Value=\"18\" />"));
+        Assert.Equal(4, CountOccurrences(stylesXaml, "<Setter Property=\"Height\" Value=\"18\" />"));
+    }
+
+    [Fact]
+    public void OverlayShellResetButtonUsesSharedResetFlow()
+    {
+        var repo = FindRepoDirectory();
+        var appStartup = File.ReadAllText(Path.Combine(repo, "src", "KefkaSays.App", "App.xaml.cs"));
+        var resetState = File.ReadAllText(Path.Combine(repo, "src", "KefkaSays.Core", "Models", "AutoResetState.cs"));
+
+        Assert.Contains("() => ResetSessionAsync(AutoResetReason.Manual)", appStartup);
+        Assert.Contains("await ResetSessionAsync(reset.Reason);", appStartup);
+        Assert.Contains("async Task ResetSessionAsync(AutoResetReason reason)", appStartup);
+        Assert.Contains("await _inputSubmissionService.ResetAsync(reason);", appStartup);
+        Assert.Contains("outputTracker.Reset();", appStartup);
+        Assert.Contains("Manual", resetState);
+    }
+
+    [Fact]
+    public void AppExitDisposesOutputTtsService()
+    {
+        var repo = FindRepoDirectory();
+        var appStartup = File.ReadAllText(Path.Combine(repo, "src", "KefkaSays.App", "App.xaml.cs"));
+        var outputTtsService = File.ReadAllText(Path.Combine(repo, "src", "KefkaSays.App", "Services", "OutputTtsService.cs"));
+
+        Assert.Contains("private OutputTtsService? _outputTts;", appStartup);
+        Assert.Contains("_outputTts = new OutputTtsService", appStartup);
+        Assert.Contains("_outputTts?.Dispose();", appStartup);
+        Assert.Contains("public sealed class OutputTtsService : IDisposable", outputTtsService);
+        Assert.Contains("public sealed class SapiSpeechSynthesizer : ISpeechSynthesizer, IDisposable", outputTtsService);
+        Assert.Contains("Marshal.FinalReleaseComObject", outputTtsService);
+    }
+
+    [Fact]
+    public void AppWiresGameTextOutputBesideTts()
+    {
+        var repo = FindRepoDirectory();
+        var appStartup = File.ReadAllText(Path.Combine(repo, "src", "KefkaSays.App", "App.xaml.cs"));
+
+        Assert.Contains("private OutputGameTextService? _outputGameText;", appStartup);
+        Assert.Contains("_outputGameText = new OutputGameTextService", appStartup);
+        Assert.Contains("new WindowsKeyboardGameTextSender()", appStartup);
+        Assert.Contains("_outputGameText,", appStartup);
+        Assert.Contains("var triggeredOutputs = output.Refresh();", appStartup);
+        Assert.Contains("_outputTts.SpeakTriggeredOutputs(triggeredOutputs);", appStartup);
+        Assert.Contains("_outputGameText.SendTriggeredOutputs(triggeredOutputs);", appStartup);
+        Assert.Contains("_outputGameText?.Dispose();", appStartup);
+    }
+
+    [Fact]
+    public void AppDispatchesHotkeySubmissionsOutsideHookCallback()
+    {
+        var repo = FindRepoDirectory();
+        var appStartup = File.ReadAllText(Path.Combine(repo, "src", "KefkaSays.App", "App.xaml.cs"));
+        var globalInputService = File.ReadAllText(Path.Combine(repo, "src", "KefkaSays.App", "Services", "GlobalInputService.cs"));
+
+        Assert.Contains("Dispatcher.BeginInvoke(() => _ = _inputSubmissionService.SubmitAsync(side, InputSource.Keyboard))", appStartup);
+        Assert.DoesNotContain("async (_, side)", appStartup);
+        Assert.DoesNotContain("SubmitAsync", globalInputService);
+        Assert.DoesNotContain("SessionLogWriter", globalInputService);
+    }
+
+    [Fact]
+    public void ObsoleteDebugAndSettingsWindowsAreRemoved()
+    {
+        var repo = FindRepoDirectory();
+
+        Assert.False(File.Exists(Path.Combine(repo, "src", "KefkaSays.App", "MainWindow.xaml")));
+        Assert.False(File.Exists(Path.Combine(repo, "src", "KefkaSays.App", "MainWindow.xaml.cs")));
+        Assert.False(File.Exists(Path.Combine(repo, "src", "KefkaSays.App", "Views", "SettingsWindow.xaml")));
+        Assert.False(File.Exists(Path.Combine(repo, "src", "KefkaSays.App", "Views", "SettingsWindow.xaml.cs")));
+        Assert.False(File.Exists(Path.Combine(repo, "src", "KefkaSays.App", "ViewModels", "SettingsViewModel.cs")));
+    }
+
+    [Fact]
+    public void AppShutdownKillsCurrentProcessWithoutSingleInstanceMutex()
+    {
+        var repo = FindRepoDirectory();
+        var appStartup = File.ReadAllText(Path.Combine(repo, "src", "KefkaSays.App", "App.xaml.cs"));
+
+        Assert.Contains("TerminateStaleSamePathInstances();", appStartup);
+        Assert.Contains("GetProcessesByName(current.ProcessName)", appStartup);
+        Assert.Contains("process.Kill(entireProcessTree: true);", appStartup);
+        Assert.Contains("ForceTerminateCurrentProcess();", appStartup);
+        Assert.Contains("Environment.FailFast(\"KefkaSays shutdown cleanup completed.\");", appStartup);
+        Assert.DoesNotContain("Mutex", appStartup);
+        Assert.DoesNotContain("SingleInstanceMutex", appStartup);
     }
 
     [Fact]
@@ -85,9 +194,15 @@ public sealed class OverlayShellStructureTests
     {
         var repo = FindRepoDirectory();
         var shellXaml = File.ReadAllText(Path.Combine(repo, "src", "KefkaSays.App", "Views", "OverlayShellWindow.xaml"));
+        var shellCode = File.ReadAllText(Path.Combine(repo, "src", "KefkaSays.App", "Views", "OverlayShellWindow.xaml.cs"));
 
+        Assert.Contains("Width=\"532\"", shellXaml);
         Assert.Contains("Height=\"560\"", shellXaml);
         Assert.Contains("MinHeight=\"560\"", shellXaml);
+        Assert.Contains("Width = display.OverlayWidth;", shellCode);
+        Assert.Contains("Height = display.OverlayHeight;", shellCode);
+        Assert.Contains("MinHeight = display.OverlayHeight;", shellCode);
+        Assert.Contains("Opacity = display.OverlayOpacity;", shellCode);
     }
 
     [Fact]
@@ -101,6 +216,7 @@ public sealed class OverlayShellStructureTests
         Assert.Contains("<Setter Property=\"Height\" Value=\"24\" />", stylesXaml);
         Assert.Contains("<Setter Property=\"Padding\" Value=\"7,5\" />", stylesXaml);
         Assert.Contains("<Setter Property=\"Margin\" Value=\"0,0,0,4\" />", stylesXaml);
+        Assert.Contains("IsEnabled=\"{Binding CanSubmit}\"", regionXaml);
         Assert.Contains("FontSize=\"14\"", regionXaml);
         Assert.Contains("Margin=\"0,4,0,5\"", regionXaml);
         Assert.Contains("Margin=\"0,0,0,3\"", regionXaml);
