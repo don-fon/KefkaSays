@@ -79,14 +79,14 @@
                                                 </Grid.ColumnDefinitions>
                                                 <Button Content="{Binding LeftButtonText}"
                                                         Command="{Binding SubmitLeftCommand}"
-                                                        IsEnabled="{Binding IsActive}"
+                                                        IsEnabled="{Binding CanSubmit}"
                                                         Tag="{Binding LeftOptionState}"
                                                         PreviewMouseLeftButtonDown="SubmitButtonPreviewMouseLeftButtonDown"
                                                         Style="{StaticResource OverlayButtonStyle}" />
                                                 <Button Grid.Column="2"
                                                         Content="{Binding RightButtonText}"
                                                         Command="{Binding SubmitRightCommand}"
-                                                        IsEnabled="{Binding IsActive}"
+                                                        IsEnabled="{Binding CanSubmit}"
                                                         Tag="{Binding RightOptionState}"
                                                         PreviewMouseLeftButtonDown="SubmitButtonPreviewMouseLeftButtonDown"
                                                         Style="{StaticResource OverlayButtonStyle}" />

@@ -73,6 +73,9 @@ public sealed class MechanicRegionViewModelTests
             var completedInput = chaos.Cards.SelectMany(card => card.Inputs).Single(input => input.InputId == "chaos1-truth");
             Assert.False(completedInput.IsActive);
             Assert.False(completedInput.IsHighlighted);
+            Assert.True(completedInput.CanSubmit);
+            Assert.True(completedInput.SubmitLeftCommand.CanExecute(null));
+            Assert.True(completedInput.SubmitRightCommand.CanExecute(null));
             Assert.True(completedInput.IsLeftSelected);
             Assert.False(completedInput.IsRightSelected);
             Assert.Equal("Selected", completedInput.LeftOptionState);
@@ -95,6 +98,33 @@ public sealed class MechanicRegionViewModelTests
             await activeInput.SubmitRightCommand.ExecuteAsync(null);
 
             var completedInput = chaos.Cards.SelectMany(card => card.Inputs).Single(input => input.InputId == "chaos1-truth");
+            Assert.False(completedInput.IsLeftSelected);
+            Assert.True(completedInput.IsRightSelected);
+            Assert.Equal("", completedInput.LeftOptionState);
+            Assert.Equal("Selected", completedInput.RightOptionState);
+            Assert.Equal("false", service.State.Inputs["chaos1-truth"].Value);
+        }
+    }
+
+    [Fact]
+    public async Task CompletedInputRowCanBeChangedByMouseCommand()
+    {
+        var (config, service, writer) = await CreateServicesAsync();
+        await using (writer)
+        {
+            var chaos = new MechanicRegionViewModel(config, "chaos", service);
+            var activeInput = Assert.Single(
+                chaos.Cards.SelectMany(card => card.Inputs),
+                input => input.IsActive);
+
+            await activeInput.SubmitLeftCommand.ExecuteAsync(null);
+
+            var completedInput = chaos.Cards.SelectMany(card => card.Inputs).Single(input => input.InputId == "chaos1-truth");
+            Assert.True(completedInput.CanSubmit);
+
+            await completedInput.SubmitRightCommand.ExecuteAsync(null);
+
+            completedInput = chaos.Cards.SelectMany(card => card.Inputs).Single(input => input.InputId == "chaos1-truth");
             Assert.False(completedInput.IsLeftSelected);
             Assert.True(completedInput.IsRightSelected);
             Assert.Equal("", completedInput.LeftOptionState);
@@ -197,7 +227,7 @@ public sealed class MechanicRegionViewModelTests
     {
         var config = TestTimelineConfigFactory.CreateTimelineDisplayConfig();
         var manualClock = new ManualMonotonicClock();
-        var clock = new FightClock(manualClock, TimelineTime.Parse(config.Clock.InitialTime), config.Sync.CorrectionSpeedPerSecond);
+        var clock = new FightClock(manualClock, TimelineTime.Parse(config.Clock.InitialTime));
         if (logicalTime is not null)
         {
             clock.Start();

@@ -36,14 +36,6 @@ public sealed class InputSubmissionService
         if (result.Accepted)
         {
             await _logWriter.WriteAcceptedInputAsync(result.Input!, _clock.State);
-            if (result.ScheduledCorrection is not null)
-            {
-                await _logWriter.WriteAsync(
-                    "SyncCorrectionScheduled",
-                    _clock.LogicalTime,
-                    _clock.State,
-                    new { milliseconds = result.ScheduledCorrection.Value.TotalMilliseconds });
-            }
         }
         else
         {
@@ -52,6 +44,32 @@ public sealed class InputSubmissionService
                 _clock.LogicalTime,
                 _clock.State,
                 new { side, source, result.RejectionReason });
+        }
+
+        SubmissionCompleted?.Invoke(this, EventArgs.Empty);
+        return result;
+    }
+
+    public async Task<InputSubmissionResult> SubmitMouseAsync(string inputId, InputSide side)
+    {
+        await _logWriter.WriteAsync(
+            "MouseClick",
+            _clock.LogicalTime,
+            _clock.State,
+            new { side, source = InputSource.Mouse, inputId });
+
+        var result = _coordinator.SubmitMouseInput(inputId, side);
+        if (result.Accepted)
+        {
+            await _logWriter.WriteAcceptedInputAsync(result.Input!, _clock.State);
+        }
+        else
+        {
+            await _logWriter.WriteAsync(
+                "InputRejected",
+                _clock.LogicalTime,
+                _clock.State,
+                new { side, source = InputSource.Mouse, inputId, result.RejectionReason });
         }
 
         SubmissionCompleted?.Invoke(this, EventArgs.Empty);

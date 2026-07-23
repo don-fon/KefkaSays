@@ -87,22 +87,16 @@ internal static class TestTimelineConfigFactory
     {
         return new TimelineConfig
         {
-            Version = 1,
-            Name = "Test Timeline",
             Clock = new ClockConfig
             {
                 InitialTime = "00:15.000",
-                StartMode = "FirstValidInput",
                 RefreshIntervalMs = 50
             },
             Hotkeys = new HotkeyConfig { Left = "PageUp", Right = "PageDown" },
             Sync = new SyncConfig
             {
                 Enabled = true,
-                MaxInputDelaySeconds = 10,
-                MaxCorrectionPerInputSeconds = 0.5,
-                MaxTotalCorrectionSeconds = 2,
-                CorrectionSpeedPerSecond = 0.25
+                MaxInputDelaySeconds = 10
             },
             Display = new DisplayConfig
             {

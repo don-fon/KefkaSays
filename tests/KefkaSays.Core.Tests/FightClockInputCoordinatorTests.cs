@@ -91,9 +91,9 @@ public sealed class FightClockInputCoordinatorTests
     }
 
     [Fact]
-    public async Task LateInputCorrectionIsClamped()
+    public void LateInputDoesNotScheduleNegativeCorrectionOrFreezeClock()
     {
-        var (_, coordinator, manualTime) = CreateCoordinator(CreateConfig(
+        var (clock, coordinator, manualTime) = CreateCoordinator(CreateConfig(
             Mechanic(
                 "starter",
                 "00:10.000",
@@ -107,11 +107,13 @@ public sealed class FightClockInputCoordinatorTests
 
         coordinator.SubmitInput(InputSide.Left, InputSource.Keyboard);
         manualTime.Advance(TimeSpan.FromSeconds(17));
+        var beforeLateSubmit = clock.LogicalTime;
 
         var result = coordinator.SubmitInput(InputSide.Left, InputSource.Mouse);
+        manualTime.Advance(TimeSpan.FromSeconds(1));
 
         Assert.True(result.Accepted);
-        Assert.Equal(TimeSpan.FromMilliseconds(-500), result.ScheduledCorrection);
+        Assert.True(clock.LogicalTime > beforeLateSubmit);
     }
 
     [Fact]
@@ -135,7 +137,6 @@ public sealed class FightClockInputCoordinatorTests
         var result = coordinator.SubmitInput(InputSide.Left, InputSource.Mouse);
 
         Assert.True(result.Accepted);
-        Assert.Null(result.ScheduledCorrection);
     }
 
     [Fact]
@@ -159,7 +160,6 @@ public sealed class FightClockInputCoordinatorTests
         var result = coordinator.SubmitInput(InputSide.Left, InputSource.Mouse);
 
         Assert.True(result.Accepted);
-        Assert.Null(result.ScheduledCorrection);
     }
 
     [Fact]
@@ -184,11 +184,10 @@ public sealed class FightClockInputCoordinatorTests
 
         Assert.True(result.Accepted);
         Assert.Equal(TimeSpan.FromSeconds(25), clock.LogicalTime);
-        Assert.Equal(TimeSpan.FromSeconds(2), result.ScheduledCorrection);
     }
 
     [Fact]
-    public void MissingMechanicStartInputHoldsClockAfterMechanicResolve()
+    public void MissingMechanicStartInputDoesNotHoldClockAfterMechanicResolve()
     {
         var (clock, coordinator, manualTime) = CreateCoordinator(CreateConfig(
             Mechanic(
@@ -204,16 +203,16 @@ public sealed class FightClockInputCoordinatorTests
 
         coordinator.SubmitInput(InputSide.Left, InputSource.Keyboard);
         manualTime.Advance(TimeSpan.FromSeconds(16));
-        coordinator.DelayClockForMissingCurrentInput();
-        var held = clock.LogicalTime;
+        var before = clock.LogicalTime;
 
         manualTime.Advance(TimeSpan.FromSeconds(5));
 
-        Assert.Equal(held, clock.LogicalTime);
+        Assert.True(clock.LogicalTime > before);
+        Assert.Equal("second", coordinator.CurrentInput?.Id);
     }
 
     [Fact]
-    public void HeldClockResumesAfterMissingInputIsSubmitted()
+    public void LateMissingInputCanStillBeSubmittedAfterTimeContinues()
     {
         var (clock, coordinator, manualTime) = CreateCoordinator(CreateConfig(
             Mechanic(
@@ -229,17 +228,18 @@ public sealed class FightClockInputCoordinatorTests
 
         coordinator.SubmitInput(InputSide.Left, InputSource.Keyboard);
         manualTime.Advance(TimeSpan.FromSeconds(16));
-        coordinator.DelayClockForMissingCurrentInput();
-        var held = clock.LogicalTime;
+        var before = clock.LogicalTime;
+        manualTime.Advance(TimeSpan.FromSeconds(5));
 
-        coordinator.SubmitInput(InputSide.Left, InputSource.Mouse);
-        manualTime.Advance(TimeSpan.FromSeconds(1));
+        var result = coordinator.SubmitInput(InputSide.Left, InputSource.Mouse);
 
-        Assert.True(clock.LogicalTime > held);
+        Assert.True(result.Accepted);
+        Assert.Equal("second", result.Input?.InputId);
+        Assert.True(clock.LogicalTime > before);
     }
 
     [Fact]
-    public void MissingPostStartInputHoldsClockAfterConfiguredDelayWindow()
+    public void MissingPostStartInputDoesNotHoldClockAfterConfiguredDelayWindow()
     {
         var (clock, coordinator, manualTime) = CreateCoordinator(CreateConfig(
             Mechanic(
@@ -255,17 +255,16 @@ public sealed class FightClockInputCoordinatorTests
 
         coordinator.SubmitInput(InputSide.Left, InputSource.Keyboard);
         manualTime.Advance(TimeSpan.FromSeconds(20));
-        coordinator.DelayClockForMissingCurrentInput();
         var beforeDelayEnd = clock.LogicalTime;
         manualTime.Advance(TimeSpan.FromSeconds(1));
         Assert.True(clock.LogicalTime > beforeDelayEnd);
 
         manualTime.Advance(TimeSpan.FromSeconds(5));
-        coordinator.DelayClockForMissingCurrentInput();
-        var held = clock.LogicalTime;
+        var afterExpectedWindow = clock.LogicalTime;
         manualTime.Advance(TimeSpan.FromSeconds(1));
 
-        Assert.Equal(held, clock.LogicalTime);
+        Assert.True(clock.LogicalTime > afterExpectedWindow);
+        Assert.Equal("second", coordinator.CurrentInput?.Id);
     }
 
     [Fact]
@@ -281,7 +280,37 @@ public sealed class FightClockInputCoordinatorTests
 
         Assert.True(sameEnableAtResult.Accepted);
         Assert.Equal("exdeath1-element", sameEnableAtResult.Input?.InputId);
-        Assert.Null(sameEnableAtResult.ScheduledCorrection);
+    }
+
+    [Fact]
+    public async Task MouseCanReplaceCompletedInputWithoutChangingCurrentInputOrSync()
+    {
+        var (_, coordinator, manualTime) = await CreateCoordinatorAsync();
+
+        coordinator.SubmitInput(InputSide.Left, InputSource.Keyboard);
+        manualTime.Advance(TimeSpan.FromSeconds(20));
+        Assert.Equal("exdeath1-truth", coordinator.CurrentInput?.Id);
+
+        var result = coordinator.SubmitMouseInput("chaos1-truth", InputSide.Right);
+
+        Assert.True(result.Accepted);
+        Assert.Equal("chaos1-truth", result.Input?.InputId);
+        Assert.Equal("right", result.Input?.Value);
+        Assert.Equal(InputSource.Mouse, result.Input?.Source);
+        Assert.Equal("right", coordinator.State.Inputs["chaos1-truth"].Value);
+        Assert.Equal("exdeath1-truth", coordinator.CurrentInput?.Id);
+    }
+
+    [Fact]
+    public async Task MouseInputIdSubmissionRejectsIncompleteNonCurrentInput()
+    {
+        var (_, coordinator, _) = await CreateCoordinatorAsync();
+
+        var result = coordinator.SubmitMouseInput("exdeath1-truth", InputSide.Right);
+
+        Assert.False(result.Accepted);
+        Assert.Equal("Input 'exdeath1-truth' is not the current input.", result.RejectionReason);
+        Assert.Empty(coordinator.State.Inputs);
     }
 
     [Fact]
@@ -343,8 +372,7 @@ public sealed class FightClockInputCoordinatorTests
         var manualTime = new ManualMonotonicClock();
         var clock = new FightClock(
             manualTime,
-            TimelineTime.Parse(config.Clock.InitialTime),
-            config.Sync.CorrectionSpeedPerSecond);
+            TimelineTime.Parse(config.Clock.InitialTime));
         var coordinator = new InputCoordinator(config, clock, new TimelineSynchronizer(config));
         return (clock, coordinator, manualTime);
     }
@@ -363,21 +391,15 @@ public sealed class FightClockInputCoordinatorTests
     {
         return new TimelineConfig
         {
-            Version = 1,
-            Name = "Test",
             Clock = new ClockConfig
             {
                 InitialTime = "00:15.000",
-                StartMode = "FirstValidInput",
                 RefreshIntervalMs = 50
             },
             Sync = new SyncConfig
             {
                 Enabled = true,
-                MaxInputDelaySeconds = 10,
-                MaxCorrectionPerInputSeconds = 0.5,
-                MaxTotalCorrectionSeconds = 2,
-                CorrectionSpeedPerSecond = 0.25
+                MaxInputDelaySeconds = 10
             },
             Display = new DisplayConfig
             {

@@ -15,7 +15,7 @@ public sealed partial class MechanicRegionViewModel : ObservableObject
     private readonly InputSubmissionService _inputSubmissionService;
     private readonly string _regionKey;
     private readonly int _maxCardSlots;
-    private readonly Func<InputSide, Task> _submitAsync;
+    private readonly Func<string, InputSide, Task> _submitAsync;
 
     public MechanicRegionViewModel(TimelineConfig config, string regionKey, InputSubmissionService inputSubmissionService)
     {
@@ -53,9 +53,9 @@ public sealed partial class MechanicRegionViewModel : ObservableObject
         }
     }
 
-    private async Task SubmitAsync(InputSide side)
+    private async Task SubmitAsync(string inputId, InputSide side)
     {
-        await _inputSubmissionService.SubmitAsync(side, InputSource.Mouse);
+        await _inputSubmissionService.SubmitMouseAsync(inputId, side);
         Refresh();
     }
 
@@ -124,17 +124,17 @@ public sealed partial class MechanicCardViewModel : ObservableObject
 {
     public MechanicCardViewModel(
         MechanicCardState state,
-        Func<InputSide, Task> submitAsync)
+        Func<string, InputSide, Task> submitAsync)
     {
         _submitAsync = submitAsync;
         Update(state);
     }
 
-    private readonly Func<InputSide, Task> _submitAsync;
+    private readonly Func<string, InputSide, Task> _submitAsync;
 
-    public static MechanicCardViewModel CreatePlaceholder(Func<InputSide, Task> submitAsync) => new(submitAsync);
+    public static MechanicCardViewModel CreatePlaceholder(Func<string, InputSide, Task> submitAsync) => new(submitAsync);
 
-    private MechanicCardViewModel(Func<InputSide, Task> submitAsync)
+    private MechanicCardViewModel(Func<string, InputSide, Task> submitAsync)
     {
         _submitAsync = submitAsync;
     }
@@ -168,26 +168,6 @@ public sealed partial class MechanicCardViewModel : ObservableObject
     public ObservableCollection<InputRowViewModel> Inputs { get; } = [];
 
     public ObservableCollection<BuffIconViewModel> Buffs { get; } = [];
-
-    public bool TryUpdate(MechanicCardState state)
-    {
-        if (!string.Equals(MechanicId, state.MechanicId, StringComparison.OrdinalIgnoreCase) ||
-            Inputs.Count != state.Inputs.Count)
-        {
-            return false;
-        }
-
-        for (var index = 0; index < state.Inputs.Count; index++)
-        {
-            if (!string.Equals(Inputs[index].InputId, state.Inputs[index].InputId, StringComparison.OrdinalIgnoreCase))
-            {
-                return false;
-            }
-        }
-
-        Update(state);
-        return true;
-    }
 
     public void Update(MechanicCardState state)
     {
@@ -320,17 +300,17 @@ public sealed partial class InputRowViewModel : ObservableObject
 {
     public InputRowViewModel(
         InputRowState state,
-        Func<InputSide, Task> submitAsync)
+        Func<string, InputSide, Task> submitAsync)
     {
         InputId = state.InputId;
         LeftButtonText = state.LeftText;
         RightButtonText = state.RightText;
         SubmitLeftCommand = new AsyncRelayCommand(
-            () => submitAsync(InputSide.Left),
-            () => IsActive);
+            () => submitAsync(InputId, InputSide.Left),
+            () => CanSubmit);
         SubmitRightCommand = new AsyncRelayCommand(
-            () => submitAsync(InputSide.Right),
-            () => IsActive);
+            () => submitAsync(InputId, InputSide.Right),
+            () => CanSubmit);
         Update(state);
     }
 
@@ -368,6 +348,8 @@ public sealed partial class InputRowViewModel : ObservableObject
 
     public IAsyncRelayCommand SubmitRightCommand { get; }
 
+    public bool CanSubmit => IsActive || IsCompleted;
+
     public void Update(InputRowState state)
     {
         RecordedValue = state.RecordedValue ?? "";
@@ -378,10 +360,21 @@ public sealed partial class InputRowViewModel : ObservableObject
         LeftOptionState = IsLeftSelected ? "Selected" : "";
         RightOptionState = IsRightSelected ? "Selected" : "";
         IsCompleted = state.IsCompleted;
+        OnPropertyChanged(nameof(CanSubmit));
+        SubmitLeftCommand.NotifyCanExecuteChanged();
+        SubmitRightCommand.NotifyCanExecuteChanged();
     }
 
     partial void OnIsActiveChanged(bool value)
     {
+        OnPropertyChanged(nameof(CanSubmit));
+        SubmitLeftCommand.NotifyCanExecuteChanged();
+        SubmitRightCommand.NotifyCanExecuteChanged();
+    }
+
+    partial void OnIsCompletedChanged(bool value)
+    {
+        OnPropertyChanged(nameof(CanSubmit));
         SubmitLeftCommand.NotifyCanExecuteChanged();
         SubmitRightCommand.NotifyCanExecuteChanged();
     }

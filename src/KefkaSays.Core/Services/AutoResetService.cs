@@ -5,14 +5,12 @@ namespace KefkaSays.Core.Services;
 public sealed class AutoResetService
 {
     private static readonly TimeSpan EarlyInputIdleThreshold = TimeSpan.FromSeconds(30);
-    private readonly TimelineConfig _config;
     private readonly TimeSpan _timelineResetAt;
     private int _trackedInputCount;
     private TimeSpan _trackedInputCountChangedAt;
 
     public AutoResetService(TimelineConfig config)
     {
-        _config = config;
         _timelineResetAt = CalculateTimelineResetAt(config);
     }
 

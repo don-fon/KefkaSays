@@ -4,23 +4,17 @@ namespace KefkaSays.Core.Services;
 
 public sealed class InputCoordinator
 {
-    private readonly TimelineConfig _config;
     private readonly IFightClock _clock;
     private readonly TimelineSynchronizer _synchronizer;
     private readonly FightState _state;
     private readonly IReadOnlyDictionary<int, InputConfig> _inputsByOrder;
-    private readonly IReadOnlyDictionary<string, int> _earliestOrderByEnableAt;
 
     public InputCoordinator(TimelineConfig config, IFightClock clock, TimelineSynchronizer synchronizer, FightState? state = null)
     {
-        _config = config;
         _clock = clock;
         _synchronizer = synchronizer;
         _state = state ?? new FightState();
         _inputsByOrder = config.Inputs.ToDictionary(input => input.Order);
-        _earliestOrderByEnableAt = config.Inputs
-            .GroupBy(input => input.EnableAt, StringComparer.OrdinalIgnoreCase)
-            .ToDictionary(group => group.Key, group => group.Min(input => input.Order), StringComparer.OrdinalIgnoreCase);
     }
 
     public FightState State => _state;
@@ -53,7 +47,6 @@ public sealed class InputCoordinator
 
         _state.Accept(accepted);
 
-        TimeSpan? correction = null;
         if (isFirstInput)
         {
             _clock.Start();
@@ -61,23 +54,48 @@ public sealed class InputCoordinator
         }
         else
         {
-            if (FastForwardEarlyInput(input, logicalTime))
-            {
-                correction = _synchronizer.GetSyncAnchor(input) - logicalTime;
-            }
-            else
-            {
-                var calculated = _synchronizer.CalculateCorrection(input, _earliestOrderByEnableAt[input.EnableAt], logicalTime);
-                if (calculated != TimeSpan.Zero)
-                {
-                    _clock.ScheduleCorrection(calculated);
-                    correction = calculated;
-                }
-            }
+            FastForwardEarlyInput(input, logicalTime);
         }
 
         _clock.ReleaseHold();
-        return InputSubmissionResult.AcceptedResult(accepted, correction);
+        return InputSubmissionResult.AcceptedResult(accepted);
+    }
+
+    public InputSubmissionResult SubmitMouseInput(string inputId, InputSide side)
+    {
+        if (string.IsNullOrWhiteSpace(inputId))
+        {
+            return InputSubmissionResult.Rejected("Input id is required.");
+        }
+
+        if (_state.HasInput(inputId))
+        {
+            return ReplaceCompletedMouseInput(inputId, side);
+        }
+
+        var current = CurrentInput;
+        if (current is null ||
+            !string.Equals(current.Id, inputId, StringComparison.OrdinalIgnoreCase))
+        {
+            return InputSubmissionResult.Rejected($"Input '{inputId}' is not the current input.");
+        }
+
+        return SubmitInput(side, InputSource.Mouse);
+    }
+
+    private InputSubmissionResult ReplaceCompletedMouseInput(string inputId, InputSide side)
+    {
+        var input = _inputsByOrder.Values.FirstOrDefault(item =>
+            string.Equals(item.Id, inputId, StringComparison.OrdinalIgnoreCase));
+        if (input is null)
+        {
+            return InputSubmissionResult.Rejected($"Unknown input '{inputId}'.");
+        }
+
+        var option = side == InputSide.Left ? input.Left : input.Right;
+        var accepted = new AcceptedInput(input.Id, option.Value, side, InputSource.Mouse, _clock.LogicalTime);
+        _state.Accept(accepted);
+        return InputSubmissionResult.AcceptedResult(accepted);
     }
 
     private bool FastForwardEarlyInput(InputConfig input, TimeSpan observedLogicalTime)
@@ -93,35 +111,9 @@ public sealed class InputCoordinator
         return true;
     }
 
-    public void DelayClockForMissingCurrentInput()
-    {
-        if (_clock.State != ClockState.Running)
-        {
-            return;
-        }
-
-        var input = CurrentInput;
-        if (input is null)
-        {
-            _clock.ReleaseHold();
-            return;
-        }
-
-        var logicalTime = _clock.LogicalTime;
-        if (_synchronizer.IsInputOverdue(input, logicalTime))
-        {
-            _clock.HoldAt(logicalTime);
-        }
-        else
-        {
-            _clock.ReleaseHold();
-        }
-    }
-
     public void Reset()
     {
         _state.Reset();
-        _synchronizer.Reset();
         _clock.Reset();
     }
 

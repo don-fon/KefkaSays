@@ -18,7 +18,6 @@ public interface IFightClock
     TimeSpan LogicalTime { get; }
     void Start();
     void Reset();
-    void ScheduleCorrection(TimeSpan correction);
     void FastForwardTo(TimeSpan logicalTime);
     void HoldAt(TimeSpan logicalTime);
     void ReleaseHold();
@@ -28,21 +27,15 @@ public sealed class FightClock : IFightClock
 {
     private readonly IMonotonicClock _monotonicClock;
     private readonly TimeSpan _initialTime;
-    private readonly TimeSpan _correctionSpeedPerSecond;
     private TimeSpan _startedAt;
     private TimeSpan _lastObservedLogicalTime;
-    private TimeSpan _appliedCorrection;
-    private TimeSpan _pendingCorrection;
-    private TimeSpan _lastCorrectionSample;
     private TimeSpan? _heldLogicalTime;
 
-    public FightClock(IMonotonicClock monotonicClock, TimeSpan initialTime, double correctionSpeedPerSecond)
+    public FightClock(IMonotonicClock monotonicClock, TimeSpan initialTime)
     {
         _monotonicClock = monotonicClock;
         _initialTime = initialTime;
-        _correctionSpeedPerSecond = TimeSpan.FromSeconds(correctionSpeedPerSecond);
         _lastObservedLogicalTime = initialTime;
-        _lastCorrectionSample = monotonicClock.Elapsed;
     }
 
     public ClockState State { get; private set; } = ClockState.Armed;
@@ -51,10 +44,8 @@ public sealed class FightClock : IFightClock
     {
         get
         {
-            ApplySmoothCorrection();
-
             var logical = State == ClockState.Running
-                ? _initialTime + (_monotonicClock.Elapsed - _startedAt) + _appliedCorrection
+                ? _initialTime + (_monotonicClock.Elapsed - _startedAt)
                 : _initialTime;
 
             if (_heldLogicalTime is { } held)
@@ -81,7 +72,6 @@ public sealed class FightClock : IFightClock
         }
 
         _startedAt = _monotonicClock.Elapsed;
-        _lastCorrectionSample = _startedAt;
         State = ClockState.Running;
     }
 
@@ -90,21 +80,7 @@ public sealed class FightClock : IFightClock
         State = ClockState.Armed;
         _startedAt = default;
         _lastObservedLogicalTime = _initialTime;
-        _appliedCorrection = default;
-        _pendingCorrection = default;
-        _lastCorrectionSample = _monotonicClock.Elapsed;
         _heldLogicalTime = null;
-    }
-
-    public void ScheduleCorrection(TimeSpan correction)
-    {
-        if (correction == TimeSpan.Zero)
-        {
-            return;
-        }
-
-        ApplySmoothCorrection();
-        _pendingCorrection += correction;
     }
 
     public void FastForwardTo(TimeSpan logicalTime)
@@ -116,9 +92,8 @@ public sealed class FightClock : IFightClock
 
         var now = _monotonicClock.Elapsed;
         _heldLogicalTime = null;
-        _startedAt = now + _initialTime + _appliedCorrection - logicalTime;
+        _startedAt = now + _initialTime - logicalTime;
         _lastObservedLogicalTime = logicalTime;
-        _lastCorrectionSample = now;
     }
 
     public void HoldAt(TimeSpan logicalTime)
@@ -128,7 +103,6 @@ public sealed class FightClock : IFightClock
             return;
         }
 
-        ApplySmoothCorrection();
         _heldLogicalTime = logicalTime > _lastObservedLogicalTime
             ? logicalTime
             : _lastObservedLogicalTime;
@@ -143,37 +117,10 @@ public sealed class FightClock : IFightClock
         }
 
         var now = _monotonicClock.Elapsed;
-        _startedAt = now + _initialTime + _appliedCorrection - held;
+        _startedAt = now + _initialTime - held;
         _lastObservedLogicalTime = held;
-        _lastCorrectionSample = now;
         _heldLogicalTime = null;
     }
-
-    private void ApplySmoothCorrection()
-    {
-        if (State != ClockState.Running || _pendingCorrection == TimeSpan.Zero || _heldLogicalTime is not null)
-        {
-            _lastCorrectionSample = _monotonicClock.Elapsed;
-            return;
-        }
-
-        var elapsed = _monotonicClock.Elapsed - _lastCorrectionSample;
-        if (elapsed <= TimeSpan.Zero)
-        {
-            return;
-        }
-
-        var maxStep = TimeSpan.FromSeconds(elapsed.TotalSeconds * _correctionSpeedPerSecond.TotalSeconds);
-        var step = Abs(_pendingCorrection) <= maxStep
-            ? _pendingCorrection
-            : TimeSpan.FromTicks(Math.Sign(_pendingCorrection.Ticks) * maxStep.Ticks);
-
-        _appliedCorrection += step;
-        _pendingCorrection -= step;
-        _lastCorrectionSample = _monotonicClock.Elapsed;
-    }
-
-    private static TimeSpan Abs(TimeSpan value) => value < TimeSpan.Zero ? -value : value;
 }
 
 public sealed class SystemMonotonicClock : IMonotonicClock

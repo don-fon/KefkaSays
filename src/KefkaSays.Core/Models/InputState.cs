@@ -22,13 +22,12 @@ public sealed record AcceptedInput(
 public sealed record InputSubmissionResult(
     bool Accepted,
     string? RejectionReason,
-    AcceptedInput? Input,
-    TimeSpan? ScheduledCorrection)
+    AcceptedInput? Input)
 {
-    public static InputSubmissionResult Rejected(string reason) => new(false, reason, null, null);
+    public static InputSubmissionResult Rejected(string reason) => new(false, reason, null);
 
-    public static InputSubmissionResult AcceptedResult(AcceptedInput input, TimeSpan? scheduledCorrection) =>
-        new(true, null, input, scheduledCorrection);
+    public static InputSubmissionResult AcceptedResult(AcceptedInput input) =>
+        new(true, null, input);
 }
 
 public sealed class FightState

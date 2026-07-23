@@ -4,7 +4,8 @@ public enum AutoResetReason
 {
     None,
     TimelineComplete,
-    EarlyInputIdle
+    EarlyInputIdle,
+    Manual
 }
 
 public sealed record AutoResetDecision(

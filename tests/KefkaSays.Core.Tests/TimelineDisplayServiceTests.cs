@@ -115,6 +115,26 @@ public sealed class TimelineDisplayServiceTests
     }
 
     [Fact]
+    public void PendingEnabledInputCardRemainsVisibleAfterNormalRetentionWhileTimeAdvances()
+    {
+        var config = TestTimelineConfigFactory.CreateTimelineDisplayConfig();
+        var service = new TimelineDisplayService(config);
+        var state = new FightState();
+        state.Accept(new AcceptedInput("chaos1-truth", "true", InputSide.Left, InputSource.Mouse, TimeSpan.FromSeconds(15)));
+
+        var cards = service.GetVisibleMechanicCards(
+            "chaos",
+            TimeSpan.FromSeconds(80),
+            state,
+            activeInput: config.Inputs.First(input => input.Id == "chaos1-duration"));
+
+        var retained = cards.Single(card => card.MechanicId == "chaos-grand-cross-1");
+        Assert.Equal(DisplayPhase.Current, retained.Phase);
+        Assert.False(retained.IsResolved);
+        Assert.Contains(retained.Inputs, input => input.InputId == "chaos1-duration" && input.IsActive);
+    }
+
+    [Fact]
     public void LatePostResolveInputCompletionExtendsMechanicRetention()
     {
         var config = TestTimelineConfigFactory.CreateTimelineDisplayConfig();
