@@ -7,6 +7,9 @@ This repository is developed on Windows with PowerShell as the default shell.
 - Use OpenSpec for feature development. Before implementation, create or update an OpenSpec change under `openspec/changes/<change-id>/`.
 - Keep `proposal.md`, `specs/**/spec.md`, `design.md`, and `tasks.md` aligned before writing application code.
 - Validate OpenSpec changes with `openspec validate <change-id> --strict --no-interactive` before implementation and before commits that change specs.
+- When a change is completed, merge its spec deltas into the canonical specs under `openspec/specs/` before moving the change into `openspec/changes/archive/`.
+- Keep `openspec/specs/` non-empty and current; archived changes are history, not the source of truth for current behavior.
+- Reuse existing canonical capabilities when possible. Do not create near-duplicate specs for the same behavior area; merge related requirements into the existing capability instead.
 - The scratch file `1.md` is temporary. Do not depend on it as the durable source of truth; preserve requirements in `docs/` and `openspec/`.
 - Commit completed repository changes to git unless the user explicitly asks not to commit.
 

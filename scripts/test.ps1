@@ -17,6 +17,7 @@ function Invoke-Checked {
 
 Push-Location $PSScriptRoot\..
 try {
+    Invoke-Checked openspec validate --specs --strict --no-interactive
     Get-ChildItem .\openspec\changes -Directory | Where-Object { $_.Name -ne "archive" } | ForEach-Object {
         Invoke-Checked openspec validate $_.Name --strict --no-interactive
     }

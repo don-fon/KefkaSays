@@ -22,4 +22,8 @@ KefkaSays is a Windows-only WPF overlay for a fixed FFXIV combat timeline. It di
 
 - Use `openspec/changes/<change-id>/` for proposed work.
 - Keep spec requirements testable with concrete scenarios.
+- Keep current behavior in canonical specs under `openspec/specs/`.
+- Before archiving a completed change, merge its delta requirements into `openspec/specs/` and validate specs strictly.
+- Before adding a new canonical capability, check existing specs and merge into the closest existing capability when the behavior shares the same owner or runtime boundary.
+- Treat `openspec/changes/archive/` as historical record only; do not rely on archived changes as the current product spec.
 - Run `openspec validate <change-id> --strict --no-interactive` before implementation and before committing spec changes.
