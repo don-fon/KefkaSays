@@ -9,6 +9,7 @@ public sealed class SessionLogWriter : IAsyncDisposable
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
     private readonly StreamWriter _writer;
     private readonly Stopwatch _stopwatch = Stopwatch.StartNew();
+    private readonly SemaphoreSlim _writeLock = new(1, 1);
     private long _sequence;
 
     private SessionLogWriter(string sessionDirectory, StreamWriter writer)
@@ -36,7 +37,7 @@ public sealed class SessionLogWriter : IAsyncDisposable
 
         var stream = new FileStream(Path.Combine(sessionDirectory, "session.jsonl"), FileMode.CreateNew, FileAccess.Write, FileShare.ReadWrite);
         var writer = new SessionLogWriter(sessionDirectory, new StreamWriter(stream));
-        await writer.WriteAsync("SessionStarted", TimeSpan.Zero, ClockState.Armed, new { }, cancellationToken);
+        await writer.WriteAsync("SessionStarted", TimeSpan.Zero, ClockState.Armed, new { }, cancellationToken).ConfigureAwait(false);
         return writer;
     }
 
@@ -71,8 +72,8 @@ public sealed class SessionLogWriter : IAsyncDisposable
                 exception = exception.ToString(),
                 state = state.Inputs.ToDictionary(pair => pair.Key, pair => pair.Value.Value)
             },
-            cancellationToken);
-        await _writer.FlushAsync(cancellationToken);
+            cancellationToken).ConfigureAwait(false);
+        await _writer.FlushAsync(cancellationToken).ConfigureAwait(false);
     }
 
     public async Task WriteAsync(
@@ -82,26 +83,43 @@ public sealed class SessionLogWriter : IAsyncDisposable
         object payload,
         CancellationToken cancellationToken = default)
     {
-        var payloadElement = JsonSerializer.SerializeToElement(payload, JsonOptions);
-        var logEvent = new SessionLogEvent(
-            ++_sequence,
-            eventType,
-            DateTimeOffset.UtcNow,
-            _stopwatch.ElapsedMilliseconds,
-            (long)timeline.TotalMilliseconds,
-            clockState,
-            payloadElement);
-
-        await _writer.WriteLineAsync(JsonSerializer.Serialize(logEvent, JsonOptions).AsMemory(), cancellationToken);
-        if (eventType is "SessionStarted" or "InputAccepted" or "SessionEnded")
+        await _writeLock.WaitAsync(cancellationToken).ConfigureAwait(false);
+        try
         {
-            await _writer.FlushAsync(cancellationToken);
+            var payloadElement = JsonSerializer.SerializeToElement(payload, JsonOptions);
+            var logEvent = new SessionLogEvent(
+                ++_sequence,
+                eventType,
+                DateTimeOffset.UtcNow,
+                _stopwatch.ElapsedMilliseconds,
+                (long)timeline.TotalMilliseconds,
+                clockState,
+                payloadElement);
+
+            await _writer.WriteLineAsync(JsonSerializer.Serialize(logEvent, JsonOptions).AsMemory(), cancellationToken).ConfigureAwait(false);
+            if (eventType is "SessionStarted" or "InputAccepted" or "SessionEnded")
+            {
+                await _writer.FlushAsync(cancellationToken).ConfigureAwait(false);
+            }
+        }
+        finally
+        {
+            _writeLock.Release();
         }
     }
 
     public async ValueTask DisposeAsync()
     {
-        await _writer.FlushAsync();
-        await _writer.DisposeAsync();
+        await _writeLock.WaitAsync().ConfigureAwait(false);
+        try
+        {
+            await _writer.FlushAsync().ConfigureAwait(false);
+            await _writer.DisposeAsync().ConfigureAwait(false);
+        }
+        finally
+        {
+            _writeLock.Release();
+            _writeLock.Dispose();
+        }
     }
 }
