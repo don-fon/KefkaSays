@@ -71,11 +71,48 @@ public sealed class SessionLogReplayTests
 
         var snapshot = Path.Combine(sessionDirectory, "config.snapshot.jsonc");
         var snapshotText = await File.ReadAllTextAsync(snapshot);
-        await File.WriteAllTextAsync(snapshot, snapshotText.Replace("Test Timeline", "Snapshot Timeline"));
+        await File.WriteAllTextAsync(snapshot, snapshotText.Replace("00:15.000", "00:12.000"));
 
         var replay = await new SessionReplayService().ReplayAsync(sessionDirectory);
 
-        Assert.Equal("Snapshot Timeline", replay.Config.Name);
+        Assert.Equal("00:12.000", replay.Config.Clock.InitialTime);
+    }
+
+    [Fact]
+    public async Task SessionEndedCanBeWaitedSynchronouslyOnSingleThreadedContext()
+    {
+        var sessionsRoot = CreateTestSessionsRoot();
+        var configPath = await CreateTestConfigFileAsync(sessionsRoot);
+        await using var writer = await SessionLogWriter.CreateAsync(sessionsRoot, configPath);
+        using var completed = new ManualResetEventSlim();
+        Exception? exception = null;
+
+        var thread = new Thread(() =>
+        {
+            SynchronizationContext.SetSynchronizationContext(new SynchronizationContext());
+            try
+            {
+                writer.WriteSessionEndedAsync(TimeSpan.FromSeconds(15), ClockState.Running)
+                    .GetAwaiter()
+                    .GetResult();
+            }
+            catch (Exception ex)
+            {
+                exception = ex;
+            }
+            finally
+            {
+                completed.Set();
+            }
+        })
+        {
+            IsBackground = true
+        };
+
+        thread.Start();
+
+        Assert.True(completed.Wait(TimeSpan.FromSeconds(2)));
+        Assert.Null(exception);
     }
 
     private static string CreateTestSessionsRoot()

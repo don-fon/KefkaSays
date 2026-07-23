@@ -28,6 +28,8 @@ public sealed class OutputRuleEvaluatorTests
 
         Assert.Equal("Missing base", lines[0]);
         Assert.Equal("缺少输入：Grand Cross 1（true / false）", lines[1]);
+        Assert.Equal(OutputLineKind.Normal, EvaluateItems(config, evaluator, "output-0118", new FightState())[0].Kind);
+        Assert.Equal(OutputLineKind.Diagnostic, EvaluateItems(config, evaluator, "output-0118", new FightState())[1].Kind);
     }
 
     [Fact]
@@ -91,6 +93,7 @@ public sealed class OutputRuleEvaluatorTests
 
         Assert.Contains("Grand Cross 1", lines[0]);
         Assert.Contains("short / long", lines[0]);
+        Assert.Equal(OutputLineKind.Diagnostic, EvaluateItems(config, evaluator, "combo-output", state)[0].Kind);
     }
 
     [Fact]
@@ -112,6 +115,23 @@ public sealed class OutputRuleEvaluatorTests
         Assert.Equal(0, afterTarget.Progress);
         Assert.True(firstAtTarget.Triggered);
         Assert.False(secondAtTarget.Triggered);
+    }
+
+    [Fact]
+    public void OutputLifecycleTriggersAtConfiguredTtsCountdown()
+    {
+        var config = TestTimelineConfigFactory.CreateOutputConfig();
+        config = config with { Tts = config.Tts with { CountdownSeconds = 6 } };
+        var tracker = new OutputLifecycleTracker(config, new OutputRuleEvaluator(config));
+        var state = StateWith(("chaos1-truth", "true"), ("chaos1-duration", "short"));
+
+        var beforeTrigger = tracker.GetVisibleOutputs(TimelineTime.Parse("01:02.900"), state).Single(output => output.OutputId == "output-0109");
+        var atTrigger = tracker.GetVisibleOutputs(TimelineTime.Parse("01:03.000"), state).Single(output => output.OutputId == "output-0109");
+        var afterTrigger = tracker.GetVisibleOutputs(TimelineTime.Parse("01:03.100"), state).Single(output => output.OutputId == "output-0109");
+
+        Assert.False(beforeTrigger.Triggered);
+        Assert.True(atTrigger.Triggered);
+        Assert.False(afterTrigger.Triggered);
     }
 
     [Fact]
@@ -153,6 +173,16 @@ public sealed class OutputRuleEvaluatorTests
     {
         var output = config.Outputs.Single(item => item.Id == outputId);
         return evaluator.Evaluate(output, state).Lines;
+    }
+
+    private static IReadOnlyList<OutputLine> EvaluateItems(
+        TimelineConfig config,
+        OutputRuleEvaluator evaluator,
+        string outputId,
+        FightState state)
+    {
+        var output = config.Outputs.Single(item => item.Id == outputId);
+        return evaluator.Evaluate(output, state).LineItems;
     }
 
     private static FightState StateWith(params (string Id, string Value)[] inputs)

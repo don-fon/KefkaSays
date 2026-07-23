@@ -73,7 +73,7 @@ public sealed class OutputRegionViewModelTests
     private static FightClock CreateRunningClockAt(TimelineConfig config, string logicalTime)
     {
         var manualClock = new ManualMonotonicClock();
-        var clock = new FightClock(manualClock, TimelineTime.Parse(config.Clock.InitialTime), config.Sync.CorrectionSpeedPerSecond);
+        var clock = new FightClock(manualClock, TimelineTime.Parse(config.Clock.InitialTime));
         clock.Start();
         manualClock.Advance(TimelineTime.Parse(logicalTime) - TimelineTime.Parse(config.Clock.InitialTime));
         return clock;

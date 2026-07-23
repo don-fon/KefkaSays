@@ -15,7 +15,7 @@ public sealed class OutputRuleEvaluator
 
     public OutputEvaluation Evaluate(OutputConfig output, FightState state)
     {
-        var lines = new List<string>();
+        var lines = new List<OutputLine>();
         foreach (var rule in output.Rules)
         {
             lines.Add(Evaluate(rule, state));
@@ -24,11 +24,11 @@ public sealed class OutputRuleEvaluator
         return new OutputEvaluation(lines);
     }
 
-    private string Evaluate(OutputRuleConfig rule, FightState state)
+    private OutputLine Evaluate(OutputRuleConfig rule, FightState state)
     {
         if (rule.Type.Equals("literal", StringComparison.OrdinalIgnoreCase))
         {
-            return rule.Text ?? "";
+            return Normal(rule.Text ?? "");
         }
 
         if (rule.Type.Equals("map", StringComparison.OrdinalIgnoreCase))
@@ -53,7 +53,7 @@ public sealed class OutputRuleEvaluator
         return EvaluateMap(selectedInputId, rule.Map, state);
     }
 
-    private string EvaluateMap(string inputId, IReadOnlyDictionary<string, string> map, FightState state)
+    private OutputLine EvaluateMap(string inputId, IReadOnlyDictionary<string, string> map, FightState state)
     {
         if (!state.Inputs.TryGetValue(inputId, out var input))
         {
@@ -61,11 +61,11 @@ public sealed class OutputRuleEvaluator
         }
 
         return map.TryGetValue(input.Value, out var text)
-            ? text
+            ? Normal(text)
             : MissingPrompt(inputId);
     }
 
-    private string EvaluateComboMap(IReadOnlyList<string> inputIds, IReadOnlyDictionary<string, string> map, FightState state)
+    private OutputLine EvaluateComboMap(IReadOnlyList<string> inputIds, IReadOnlyDictionary<string, string> map, FightState state)
     {
         var values = new List<string>(inputIds.Count);
         foreach (var inputId in inputIds)
@@ -80,19 +80,23 @@ public sealed class OutputRuleEvaluator
 
         var key = string.Join("|", values);
         return map.TryGetValue(key, out var text)
-            ? text
-            : $"Missing combo map: {key}";
+            ? Normal(text)
+            : Diagnostic($"Missing combo map: {key}");
     }
 
-    private string MissingPrompt(string inputId)
+    private OutputLine MissingPrompt(string inputId)
     {
         if (!_inputs.TryGetValue(inputId, out var metadata))
         {
-            return $"Missing input: {inputId}";
+            return Diagnostic($"Missing input: {inputId}");
         }
 
-        return $"缺少输入：{metadata.MechanicTitle}（{metadata.Input.DisplayText}）";
+        return Diagnostic($"\u7f3a\u5c11\u8f93\u5165\uff1a{metadata.MechanicTitle}\uff08{metadata.Input.DisplayText}\uff09");
     }
+
+    private static OutputLine Normal(string text) => new(text, OutputLineKind.Normal);
+
+    private static OutputLine Diagnostic(string text) => new(text, OutputLineKind.Diagnostic);
 
     private sealed record InputMetadata(string MechanicTitle, InputConfig Input);
 }

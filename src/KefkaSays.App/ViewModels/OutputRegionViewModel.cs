@@ -22,7 +22,7 @@ public sealed class OutputRegionViewModel
 
     public ObservableCollection<OutputItemViewModel> VisibleOutputs { get; } = [];
 
-    public void Refresh()
+    public IReadOnlyList<OutputDisplayState> Refresh()
     {
         var outputs = _tracker.GetVisibleOutputs(_clock.LogicalTime, _state);
         VisibleOutputs.Clear();
@@ -37,6 +37,8 @@ public sealed class OutputRegionViewModel
                 output.Phase.ToString(),
                 output.Buffs));
         }
+
+        return outputs;
     }
 }
 

@@ -50,7 +50,7 @@ public sealed class OutputLifecycleTracker
         }
 
         var triggeredNow = false;
-        if (logicalTime >= target && _triggered.Add(output.Id))
+        if (logicalTime >= GetTtsTriggerTime(target) && _triggered.Add(output.Id))
         {
             triggeredNow = true;
         }
@@ -65,7 +65,7 @@ public sealed class OutputLifecycleTracker
             GetInstantPhase(logicalTime, target),
             triggeredNow,
             GetBuffs(output),
-            _evaluator.Evaluate(output, state).Lines);
+            _evaluator.Evaluate(output, state).LineItems);
     }
 
     private OutputDisplayState? CreateSpanOutput(OutputConfig output, TimeSpan logicalTime, FightState state)
@@ -80,7 +80,7 @@ public sealed class OutputLifecycleTracker
         }
 
         var triggeredNow = false;
-        if (logicalTime >= resolve && _triggered.Add(output.Id))
+        if (logicalTime >= GetTtsTriggerTime(resolve) && _triggered.Add(output.Id))
         {
             triggeredNow = true;
         }
@@ -95,7 +95,7 @@ public sealed class OutputLifecycleTracker
             GetSpanPhase(logicalTime, start, resolve),
             triggeredNow,
             GetBuffs(output),
-            _evaluator.Evaluate(output, state).Lines);
+            _evaluator.Evaluate(output, state).LineItems);
     }
 
     private IReadOnlyList<OutputBuffIconState> GetBuffs(OutputConfig output)
@@ -105,6 +105,9 @@ public sealed class OutputLifecycleTracker
             .Select(buffId => new OutputBuffIconState(buffId, _config.BuffIcons[buffId]))
             .ToList();
     }
+
+    private TimeSpan GetTtsTriggerTime(TimeSpan target) =>
+        target - TimeSpan.FromSeconds(_config.Tts.CountdownSeconds);
 
     private static DisplayPhase GetInstantPhase(TimeSpan logicalTime, TimeSpan target)
     {

@@ -1,6 +1,17 @@
 namespace KefkaSays.Core.Models;
 
-public sealed record OutputEvaluation(IReadOnlyList<string> Lines);
+public enum OutputLineKind
+{
+    Normal,
+    Diagnostic
+}
+
+public sealed record OutputLine(string Text, OutputLineKind Kind);
+
+public sealed record OutputEvaluation(IReadOnlyList<OutputLine> LineItems)
+{
+    public IReadOnlyList<string> Lines => LineItems.Select(line => line.Text).ToList();
+}
 
 public sealed record OutputDisplayState(
     string OutputId,
@@ -12,7 +23,10 @@ public sealed record OutputDisplayState(
     DisplayPhase Phase,
     bool Triggered,
     IReadOnlyList<OutputBuffIconState> Buffs,
-    IReadOnlyList<string> Lines);
+    IReadOnlyList<OutputLine> LineItems)
+{
+    public IReadOnlyList<string> Lines => LineItems.Select(line => line.Text).ToList();
+}
 
 public sealed record OutputBuffIconState(
     string Id,
