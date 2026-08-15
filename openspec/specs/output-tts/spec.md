@@ -8,6 +8,10 @@ This specification captures the current output-tts behavior for KefkaSays.
 ### Requirement: Output TTS callouts
 The system SHALL provide optional text-to-speech callouts for output events.
 
+#### Scenario: Official TTS countdown is ten seconds
+- **WHEN** the official timeline configuration is loaded
+- **THEN** `tts.countdownSeconds` is `10`
+
 #### Scenario: TTS volume is configurable
 - **WHEN** `tts.volume` is configured between 0 and 100
 - **THEN** the application applies that value to speech playback volume

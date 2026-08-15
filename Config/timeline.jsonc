@@ -411,7 +411,7 @@
     // 是否默认开启 TTS；右上角 TTS 开关可在运行时临时切换。
     "enabled": true,
     // 在 output 判定/resolve 前多少秒开始播报。
-    "countdownSeconds": 7,
+    "countdownSeconds": 10,
     // SAPI 音量，范围 0-100。
     "volume": 100,
     // 每个 output 总共播报几次。

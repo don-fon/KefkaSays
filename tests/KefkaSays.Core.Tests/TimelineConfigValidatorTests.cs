@@ -313,7 +313,7 @@ public sealed class TimelineConfigValidatorTests
         var config = await _loader.LoadAsync(FindRepoFile("Config", "timeline.jsonc"));
 
         Assert.True(config.Tts.Enabled);
-        Assert.Equal(7, config.Tts.CountdownSeconds);
+        Assert.Equal(10, config.Tts.CountdownSeconds);
         Assert.Equal(100, config.Tts.Volume);
         Assert.Equal(2, config.Tts.RepeatCount);
         Assert.Equal(1.0, config.Tts.RepeatIntervalSeconds);
